@@ -2492,6 +2492,37 @@ local function WindowBuild()
 		end
 	end
 
+	-- Off when dead: beside the master box. Saved in ComfyAtmosphereDB (the addon's own, not a CVar);
+	-- the sync loop does the work.
+	do
+		local dead = CreateFrame("CheckButton", "ComfyAtmosphereWindowOffWhenDead", window, "UICheckButtonTemplate");
+		dead:SetWidth(22);
+		dead:SetHeight(22);
+		dead:SetPoint("TOPLEFT", window, "TOPLEFT", 146, -34);
+		local text = getglobal("ComfyAtmosphereWindowOffWhenDeadText");
+		text:SetFontObject(GameFontNormalSmall);
+		text:SetText("Off if dead");
+		dead:SetScript("OnShow", function()
+			this:SetChecked(ComfyAtmosphereDB and ComfyAtmosphereDB.offWhenDead);
+		end);
+		dead:SetScript("OnClick", function()
+			if not ComfyAtmosphereDB then
+				ComfyAtmosphereDB = {};
+			end
+			ComfyAtmosphereDB.offWhenDead = this:GetChecked() and true or false;
+			ComfyAtmosphereSyncDead();
+		end);
+		dead:SetScript("OnEnter", function()
+			GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
+			GameTooltip:SetText("Off if dead", 1, 1, 1);
+			GameTooltip:AddLine("Turns every atmosphere effect off while you are dead or a ghost, and back on when you are alive.",
+				NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 1);
+			GameTooltip:Show();
+		end);
+		dead:SetScript("OnLeave", WindowTooltipHide);
+		dead:SetChecked(ComfyAtmosphereDB and ComfyAtmosphereDB.offWhenDead);
+	end
+
 	-- The sections: a word each, as the ComfyUI bank's filters are (Storage.lua), flowing across and
 	-- wrapping. The chosen one has a gold ground of its own: LockHighlight draws what hovering draws.
 	local chips = {};
@@ -3146,6 +3177,35 @@ local function SyncUnitShadow(logout)
 	SetCVar("shadowLOD", off and "0" or GetCVarDefault("shadowLOD"));
 end
 
+-- Off if dead (2026-11-30, the owner): while the character is dead or a ghost and the box is ticked, the
+-- master CVar is set to 0, and back to 1 on revival. deadForced is true only while this code holds it off,
+-- so a master the player turned off themselves is never turned on. At logout it is put back first, so the
+-- client does not save the 0 to Config.wtf.
+local deadForced = false;
+
+function ComfyAtmosphereSyncDead(logout)
+	if not HasCVar("comfyAtmosphere") then
+		return;
+	end
+	local want = not logout and ComfyAtmosphereDB and ComfyAtmosphereDB.offWhenDead
+		and (UnitIsDead("player") or UnitIsGhost("player")) and true or false;
+	if want and not deadForced then
+		if GetCVar("comfyAtmosphere") == "1" then
+			deadForced = true;
+			SetCVar("comfyAtmosphere", "0");
+			if WindowRefresh then
+				WindowRefresh();
+			end
+		end
+	elseif not want and deadForced then
+		deadForced = false;
+		SetCVar("comfyAtmosphere", "1");
+		if WindowRefresh then
+			WindowRefresh();
+		end
+	end
+end
+
 local syncFrame = CreateFrame("Frame");
 syncFrame:Hide();
 local syncWait = 0;
@@ -3156,6 +3216,7 @@ syncFrame:SetScript("OnUpdate", function()
 	end
 	syncWait = 0.5;
 	SyncUnitShadow(false);
+	ComfyAtmosphereSyncDead(false);
 end);
 
 -- The minimap button (2026-10-17, the owner). Left-click opens the settings window, as /atmos does.
@@ -3273,6 +3334,7 @@ frame:SetScript("OnEvent", function()
 	end
 	if event == "PLAYER_LOGOUT" then
 		syncFrame:Hide();
+		ComfyAtmosphereSyncDead(true);
 		SyncUnitShadow(true);
 		if HasCVar("comfyTimeSet") then
 			SetCVar("comfyTimeSet", "");
