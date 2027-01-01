@@ -61,6 +61,7 @@ namespace
     bool  g_supported = false;
     bool  g_logNext   = false;
     IDirect3DTexture9* g_worldTex = nullptr;   // not referenced separately: owned by g_swaps
+    IDirect3DSurface9* g_worldSurf = nullptr;  // the surface the world's depth went into this frame (AddRef'd)
     bool  g_resolveFailed = false;              // StretchRect refused once: not tried again until Reset
     Swap* g_scratchFrom = nullptr;              // the swap whose scratch is bound (DepthScratchBegin)
 
@@ -251,6 +252,7 @@ void DepthBeginScene(IDirect3DDevice9* dev)
 void DepthWorldEnded(IDirect3DDevice9* dev, bool resolve)
 {
     g_worldTex = nullptr;
+    SafeRelease(g_worldSurf);
     IDirect3DSurface9* cur = nullptr;
     if (FAILED(dev->lpVtbl->GetDepthStencilSurface(dev, &cur)) || !cur)
     {
@@ -261,6 +263,11 @@ void DepthWorldEnded(IDirect3DDevice9* dev, bool resolve)
     for (int i = 0; i < g_swapCount; ++i)
         if (g_swaps[i].Bound() == cur)
             s = &g_swaps[i];
+    if (s)
+    {
+        g_worldSurf = s->Bound();
+        g_worldSurf->lpVtbl->AddRef(g_worldSurf);
+    }
     if (s && !s->msaa)
     {
         g_worldTex = s->tex;
@@ -372,6 +379,14 @@ IDirect3DTexture9* DepthWorldTexture()
     return g_cfg.depth.enabled ? g_worldTex : nullptr;
 }
 
+IDirect3DSurface9* DepthWorldSurface()
+{
+    if (!g_cfg.depth.enabled || !g_worldSurf)
+        return nullptr;
+    g_worldSurf->lpVtbl->AddRef(g_worldSurf);
+    return g_worldSurf;
+}
+
 void DepthReset(IDirect3DDevice9* dev)
 {
     // Unbind first, so the device does not keep ours alive through the Reset. Null for a device the client
@@ -395,6 +410,7 @@ void DepthReset(IDirect3DDevice9* dev)
     }
     g_swapCount = 0;
     g_worldTex  = nullptr;
+    SafeRelease(g_worldSurf);
     g_resolveFailed = false;
     g_refused = nullptr;
     g_refusedW = g_refusedH = 0;

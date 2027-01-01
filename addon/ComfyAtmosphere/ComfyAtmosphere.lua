@@ -12,7 +12,8 @@
 -- a change shows in the world at once. Cancel puts the old values back the same way.
 --
 -- comfyatmos.dll registers the CVars, with the values in comfyatmos.ini as their defaults. So the page's
--- Defaults button puts the ini values back.
+-- Defaults button puts the ini values back. The settings window's Defaults button does the same, but only
+-- for the section being shown (2026-12-23, the owner). Each tooltip gives the default too.
 --
 -- Without the DLL the CVars do not exist, and GetCVar raises an error for a CVar that does not exist.
 -- The panel calls GetCVar for every entry on a page, so an entry for a missing CVar would break the
@@ -26,157 +27,178 @@
 -- (measured: a thickness of 85 was written, fog at its default 1 was not). So a setting nobody moved
 -- still follows comfyatmos.ini, and the addon keeps no copy of its own.
 
-COMFYATMOSPHERE_CATEGORY       = "Atmosphere";
-COMFYATMOSPHERE_MASTER         = "Atmosphere Effects";
-COMFYATMOSPHERE_VOLUME         = "Volumetric Light";
-COMFYATMOSPHERE_VOLUME_STRENGTH = "Volumetric Light Strength";
-COMFYATMOSPHERE_VOLUME_QUALITY = "Volumetric Light Quality";
-COMFYATMOSPHERE_VOLUME_DENSITY = "Light Density";
-COMFYATMOSPHERE_VOLUME_DISTANCE = "Light Distance";
-COMFYATMOSPHERE_VOLUME_DIRECTION = "Light Toward the Sun";
-COMFYATMOSPHERE_LAMPS          = "Lamps";
-COMFYATMOSPHERE_LAMP_GLOW      = "Lamp Glow";
-COMFYATMOSPHERE_LAMP_DISTANCE  = "Lamp Distance";
-COMFYATMOSPHERE_LANTERN_LIGHT  = "Lantern Light";
-COMFYATMOSPHERE_TORCH_LIGHT    = "Torch Light";
-COMFYATMOSPHERE_INDOOR_LAMPS   = "Indoor Lamps";
-COMFYATMOSPHERE_LAMPS_DAY      = "Lamps by Day";
-COMFYATMOSPHERE_SUN_SHADOWS    = "Sun Shadows";
-COMFYATMOSPHERE_SUN_SHADOW_STRENGTH = "Sun Shadow Strength";
-COMFYATMOSPHERE_SHADOWS_NIGHT  = "Night Shadows";
-COMFYATMOSPHERE_SHADOWS_UNIT_STRENGTH = "Character Shadow Strength";
-COMFYATMOSPHERE_SHADOWS_BODY   = "Character Backside Shadow";
-COMFYATMOSPHERE_SHADOW_ON_WATER = "Shadow on Water";
-COMFYATMOSPHERE_SUN_GLIDE      = "Sun Smoothing";
-COMFYATMOSPHERE_SHADOWS_WORLD  = "World / Object Shadows";
-COMFYATMOSPHERE_SHADOWS_UNITS  = "Player / Creature Shadows";
-COMFYATMOSPHERE_SHADOW_LOCK    = "Lock Shadow Angle";
-COMFYATMOSPHERE_SHADOW_TILT    = "Shadow Angle";
-COMFYATMOSPHERE_SHADOW_RISE_FROM = "Low Sun From";
-COMFYATMOSPHERE_SHADOW_HIGHEST = "Highest Sun";
-COMFYATMOSPHERE_SUNLIGHT       = "Sunlight";
-COMFYATMOSPHERE_TREE_SHADE     = "Tree Shadow Strength";
-COMFYATMOSPHERE_FOLIAGE_SIZE   = "Foliage Shade Size";
-COMFYATMOSPHERE_FOLIAGE_EDGE   = "Foliage Shade Edge";
-COMFYATMOSPHERE_FOLIAGE_SELF   = "Foliage Self Shade";
-COMFYATMOSPHERE_FOLIAGE_UNITS  = "Creature Shadow on Foliage";
-COMFYATMOSPHERE_WATER          = "Water Effects";
-COMFYATMOSPHERE_WATER_SUNSET   = "Sunset Water";
-COMFYATMOSPHERE_WATER_ZONE_SATURATION = "Water Saturation";
-COMFYATMOSPHERE_WATER_CLARITY  = "Water Clarity";
-COMFYATMOSPHERE_WATER_BRIGHT   = "Water Brightness";
-COMFYATMOSPHERE_WATER_REFLECT  = "Sky Reflection";
-COMFYATMOSPHERE_WATER_BEND     = "Underwater Distortion";
-COMFYATMOSPHERE_WATER_COVER    = "Underwater Cover";
-COMFYATMOSPHERE_WATER_WAKE     = "Wake";
-COMFYATMOSPHERE_WATER_RIPPLE_DEPTH = "Standing Ripple Depth";
-COMFYATMOSPHERE_WATER_RIPPLE_MOVING = "Moving Ripple Depth";
-COMFYATMOSPHERE_WATER_RIPPLE_SPREAD = "Standing Ripple Spread";
-COMFYATMOSPHERE_WATER_RIPPLE_SPREAD_MOVING = "Moving Ripple Spread";
-COMFYATMOSPHERE_WATER_JUMP_RIPPLE = "Jump Ripple";
-COMFYATMOSPHERE_GAME_GLOW = "Game Glow";
-COMFYATMOSPHERE_WATER_FOAM     = "Foam";
-COMFYATMOSPHERE_WATER_FOAM_DRAWN = "Drawn Foam";
-COMFYATMOSPHERE_WATER_FOAM_SIZE = "Foam Size";
-COMFYATMOSPHERE_WATER_FOAM_REACH = "Foam Reach";
-COMFYATMOSPHERE_WATER_FOAM_EDGE = "Foam Breakup";
-COMFYATMOSPHERE_WATER_WAKE_FOAM = "Wake Foam";
-COMFYATMOSPHERE_WATER_SHIP_WAKE = "Ship Wake";
-COMFYATMOSPHERE_WATER_SHIP_FORWARD = "Ship Wake Forward";
-COMFYATMOSPHERE_WATER_SHIP_DEPTH = "Ship Wake Depth";
-COMFYATMOSPHERE_WATER_OBJECT_FOAM = "Object Foam";
-COMFYATMOSPHERE_WATER_LAKE_SWASH = "Lake Swash";
-COMFYATMOSPHERE_WATER_LAKE_FOAM = "Lake Foam";
-COMFYATMOSPHERE_WATER_LAKE_WAVES = "Lake Waves";
-COMFYATMOSPHERE_WATER_RAIN = "Rain on Water";
-COMFYATMOSPHERE_LIGHTHOUSES = "Lighthouses";
-COMFYATMOSPHERE_LIGHTHOUSE_BEAM = "Lighthouse Beam";
-COMFYATMOSPHERE_LH_BEACON = "Lighthouse Beacon";
-COMFYATMOSPHERE_LH_LENGTH = "Beam Length";
-COMFYATMOSPHERE_LH_DISTANCE = "Lighthouse Distance";
-COMFYATMOSPHERE_LH_WIDTH = "Beam Width";
-COMFYATMOSPHERE_LH_SPREAD = "Beam Spread";
-COMFYATMOSPHERE_LH_SPEED = "Beam Speed";
-COMFYATMOSPHERE_LH_TWO = "Two Beams";
-COMFYATMOSPHERE_LH_GLINT = "Lighthouse Glint";
-COMFYATMOSPHERE_LH_FACE = "Wave Face Strength";
-COMFYATMOSPHERE_LH_TILT = "Wave Face Tilt";
-COMFYATMOSPHERE_LH_SOFT = "Wave Face Softness";
-COMFYATMOSPHERE_LH_WEDGE = "Beam Width on Water";
-COMFYATMOSPHERE_WATER_OBJECT_FOAM_WIDTH = "Object Foam Width";
-COMFYATMOSPHERE_WATER_OPEN_FOAM = "Open Water Foam";
-COMFYATMOSPHERE_WATER_OPEN_FOAM_AMOUNT = "Open Water Foam Amount";
-COMFYATMOSPHERE_WATER_SWASH    = "Swash";
-COMFYATMOSPHERE_WATER_SWASH_HEIGHT = "Swash Height";
-COMFYATMOSPHERE_WATER_SWASH_LENGTH = "Swash Length";
-COMFYATMOSPHERE_WATER_SWASH_SPEED  = "Swash Speed";
-COMFYATMOSPHERE_WATER_WET_SAND = "Wet Sand";
-COMFYATMOSPHERE_WATER_WET_SAND_DISTANCE = "Wet Sand Distance";
-COMFYATMOSPHERE_WATER_GLINT    = "Sun Glint";
-COMFYATMOSPHERE_WATER_MOON_GLINT = "Moon Glint";
-COMFYATMOSPHERE_WATER_GLINT_SIZE = "Glint Size";
-COMFYATMOSPHERE_WATER_EDGE     = "Edge Line";
-COMFYATMOSPHERE_WATER_EDGE_WIDTH = "Edge Line Width";
-COMFYATMOSPHERE_WAVE_HEIGHT    = "Wave Height";
-COMFYATMOSPHERE_WAVE_SIZE      = "Wave Size";
-COMFYATMOSPHERE_SHADE_TINT     = "Shade Colour";
-COMFYATMOSPHERE_SUN_TINT       = "Sunlight Warmth";
-COMFYATMOSPHERE_SHADOW_RESOLUTION = "Shadow Resolution";
-COMFYATMOSPHERE_SHADOW_SOFTNESS = "Shadow Softness";
-COMFYATMOSPHERE_SHADOW_EVERY   = "Shadow Redraw";
-COMFYATMOSPHERE_SHADOW_NEAR    = "Near Shadow Distance";
-COMFYATMOSPHERE_RAYS           = "Sun Rays";
-COMFYATMOSPHERE_RAYS_STRENGTH  = "Sun Rays Strength";
-COMFYATMOSPHERE_RAYS_SOFTEN    = "Sun Rays Softness";
-COMFYATMOSPHERE_RAYS_SMOOTH    = "Sun Rays Smoothing";
-COMFYATMOSPHERE_DEBUG_VIEW     = "Debug View";
-COMFYATMOSPHERE_NIGHT_STRENGTH = "Night Strength";
-COMFYATMOSPHERE_NIGHT_DARKNESS = "Night Darkness";
-COMFYATMOSPHERE_RAIN_DARKNESS = "Rain Darkness";
-COMFYATMOSPHERE_MOONLIGHT      = "Moonlight Colour";
-COMFYATMOSPHERE_COLOR          = "Color Effects";
-COMFYATMOSPHERE_DAY_SATURATION = "Day Saturation";
-COMFYATMOSPHERE_NIGHT_SATURATION = "Night Saturation";
-COMFYATMOSPHERE_CLOUDS         = "Clouds";
-COMFYATMOSPHERE_CLOUD_COVER    = "Cloud Cover";
-COMFYATMOSPHERE_CLOUD_SHAPES_ON = "Cloud Shapes";
-COMFYATMOSPHERE_CLOUD_SHAPES   = "Cloud Shape Amount";
-COMFYATMOSPHERE_CLOUD_SOFTNESS = "Cloud Softness";
-COMFYATMOSPHERE_CLOUD_BILLOWS  = "Cloud Shape Billows";
-COMFYATMOSPHERE_CLOUD_CLEARING = "Cloud Shape Cutout";
-COMFYATMOSPHERE_CLOUD_CUTOUT_WIDTH = "Cloud Shape Cutout Width";
-COMFYATMOSPHERE_CLOUD_SHAPE_SIZE = "Cloud Shape Size";
-COMFYATMOSPHERE_CLOUD_RESHAPE  = "Cloud Reshaping";
-COMFYATMOSPHERE_CLOUD_PUFFINESS = "Cloud Puffiness";
-COMFYATMOSPHERE_CLOUD_SPEED    = "Cloud Speed";
-COMFYATMOSPHERE_CLOUD_TRANSITION = "Cloud Transition Time";
-COMFYATMOSPHERE_CLOUD_SCALE    = "Cloud Scale";
-COMFYATMOSPHERE_CLOUD_LAYER_SOFTNESS = "Cloud Layer Softness";
-COMFYATMOSPHERE_MIST           = "Fog";
-COMFYATMOSPHERE_MIST_DENSITY   = "Fog Density";
-COMFYATMOSPHERE_MIST_HEIGHT    = "Fog Height";
-COMFYATMOSPHERE_MIST_BRIGHTNESS = "Fog Brightness";
-COMFYATMOSPHERE_MIST_SUN       = "Fog Sunlight";
-COMFYATMOSPHERE_MIST_TOWARD    = "Fog Toward the Sun";
-COMFYATMOSPHERE_MIST_HORIZON   = "Fog Horizon Glow";
-COMFYATMOSPHERE_MIST_REACH     = "Fog Reach";
-COMFYATMOSPHERE_MIST_SKY       = "Fog on Sky";
-COMFYATMOSPHERE_MIST_PATCHES   = "Fog Patchiness";
-COMFYATMOSPHERE_MIST_LOW       = "Low Ground Mist";
-COMFYATMOSPHERE_MIST_WATER     = "Water Mist";
-COMFYATMOSPHERE_MIST_MORNING   = "Morning Mist";
-COMFYATMOSPHERE_MIST_LAMPS     = "Lamps in Mist";
-COMFYATMOSPHERE_MIST_WIND      = "Wind Speed";
-COMFYATMOSPHERE_MIST_WIND_DIR  = "Wind Direction";
-COMFYATMOSPHERE_GRASS          = "Grass";
-COMFYATMOSPHERE_GRASS_WIND     = "Grass Wind";
-COMFYATMOSPHERE_GRASS_SPEED    = "Grass Wave Speed";
-COMFYATMOSPHERE_GRASS_WAVE     = "Grass Wave Length";
-COMFYATMOSPHERE_GRASS_WIND_DIR = "Grass Wind Direction";
-COMFYATMOSPHERE_GRASS_LEAN     = "Grass Lean";
-COMFYATMOSPHERE_GRASS_PARTING  = "Grass Parting";
-COMFYATMOSPHERE_GRASS_RADIUS   = "Grass Parting Radius";
-COMFYATMOSPHERE_FOLIAGE_DENSITY = "Foliage Density";
+-- The interface is in Chinese and English (2027-01-01): GetLocale() gives the client's language, "zhCN" or
+-- "zhTW" for the two Chinese clients. Every label, tooltip and message below is written Loc("中文", "English");
+-- a client in any other language shows the English.
+local CHINESE = (GetLocale() == "zhCN" or GetLocale() == "zhTW");
+local function Loc(zh, en)
+	if CHINESE then
+		return zh;
+	end
+	return en;
+end
+
+COMFYATMOSPHERE_CATEGORY       = Loc("大气氛围", "Atmosphere");
+COMFYATMOSPHERE_MASTER         = Loc("大气效果", "Atmosphere Effects");
+COMFYATMOSPHERE_VOLUME         = Loc("体积光", "Volumetric Light");
+COMFYATMOSPHERE_VOLUME_STRENGTH = Loc("体积光强度", "Volumetric Light Strength");
+COMFYATMOSPHERE_VOLUME_QUALITY = Loc("体积光质量", "Volumetric Light Quality");
+COMFYATMOSPHERE_VOLUME_DENSITY = Loc("光线密度", "Light Density");
+COMFYATMOSPHERE_VOLUME_DISTANCE = Loc("光照距离", "Light Distance");
+COMFYATMOSPHERE_VOLUME_DIRECTION = Loc("朝向太阳的光", "Light Toward the Sun");
+COMFYATMOSPHERE_LAMPS          = Loc("灯光", "Lamps");
+COMFYATMOSPHERE_LAMP_GLOW      = Loc("灯光光晕", "Lamp Glow");
+COMFYATMOSPHERE_LAMP_DISTANCE  = Loc("灯光距离", "Lamp Distance");
+COMFYATMOSPHERE_LANTERN_LIGHT  = Loc("灯笼光照", "Lantern Light");
+COMFYATMOSPHERE_TORCH_LIGHT    = Loc("火把光照", "Torch Light");
+COMFYATMOSPHERE_INDOOR_LAMPS   = Loc("室内灯光", "Indoor Lamps");
+COMFYATMOSPHERE_LAMPS_DAY      = Loc("白天灯光", "Lamps by Day");
+COMFYATMOSPHERE_SUN_SHADOWS    = Loc("太阳阴影", "Sun Shadows");
+COMFYATMOSPHERE_SUN_SHADOW_STRENGTH = Loc("太阳阴影强度", "Sun Shadow Strength");
+COMFYATMOSPHERE_SHADOWS_NIGHT  = Loc("夜间阴影", "Night Shadows");
+COMFYATMOSPHERE_SHADOWS_UNIT_STRENGTH = Loc("角色阴影强度", "Character Shadow Strength");
+COMFYATMOSPHERE_SHADOWS_BODY   = Loc("角色背面阴影", "Character Backside Shadow");
+COMFYATMOSPHERE_SHADOW_ON_WATER = Loc("水面阴影", "Shadow on Water");
+COMFYATMOSPHERE_SUN_GLIDE      = Loc("太阳平滑", "Sun Smoothing");
+COMFYATMOSPHERE_SHADOWS_WORLD  = Loc("世界/物件阴影", "World / Object Shadows");
+COMFYATMOSPHERE_SHADOWS_UNITS  = Loc("玩家/生物阴影", "Player / Creature Shadows");
+COMFYATMOSPHERE_SHADOW_LOCK    = Loc("固定阴影角度", "Lock Shadow Angle");
+COMFYATMOSPHERE_SHADOW_TILT    = Loc("阴影角度", "Shadow Angle");
+COMFYATMOSPHERE_SHADOW_RISE_FROM = Loc("低太阳起始角度", "Low Sun From");
+COMFYATMOSPHERE_SHADOW_HIGHEST = Loc("太阳最高角度", "Highest Sun");
+COMFYATMOSPHERE_SUNLIGHT       = Loc("阳光", "Sunlight");
+COMFYATMOSPHERE_TREE_SHADE     = Loc("树木阴影强度", "Tree Shadow Strength");
+COMFYATMOSPHERE_FOLIAGE_SIZE   = Loc("植被阴影尺寸", "Foliage Shade Size");
+COMFYATMOSPHERE_FOLIAGE_EDGE   = Loc("植被阴影边缘", "Foliage Shade Edge");
+COMFYATMOSPHERE_FOLIAGE_SELF   = Loc("植被自身阴影", "Foliage Self Shade");
+COMFYATMOSPHERE_FOLIAGE_UNITS  = Loc("生物在植被上的阴影", "Creature Shadow on Foliage");
+COMFYATMOSPHERE_WATER          = Loc("水面效果", "Water Effects");
+COMFYATMOSPHERE_WATER_SPLIT    = Loc("独立水域颜色", "Separate Water Colours");
+COMFYATMOSPHERE_WATER_SEA_HEADING  = Loc("海水颜色：", "Sea colour:");
+COMFYATMOSPHERE_WATER_SEA_R    = Loc("海水 R", "Sea R");
+COMFYATMOSPHERE_WATER_SEA_G    = Loc("海水 G", "Sea G");
+COMFYATMOSPHERE_WATER_SEA_B    = Loc("海水 B", "Sea B");
+COMFYATMOSPHERE_WATER_LAKE_HEADING = Loc("湖泊颜色：", "Lake colour:");
+COMFYATMOSPHERE_WATER_LAKE_R   = Loc("湖泊 R", "Lake R");
+COMFYATMOSPHERE_WATER_LAKE_G   = Loc("湖泊 G", "Lake G");
+COMFYATMOSPHERE_WATER_LAKE_B   = Loc("湖泊 B", "Lake B");
+COMFYATMOSPHERE_WATER_SUNSET   = Loc("夕阳水面", "Sunset Water");
+COMFYATMOSPHERE_WATER_ZONE_SATURATION = Loc("水面饱和度", "Water Saturation");
+COMFYATMOSPHERE_WATER_CLARITY  = Loc("水体清澈度", "Water Clarity");
+COMFYATMOSPHERE_WATER_BRIGHT   = Loc("水面亮度", "Water Brightness");
+COMFYATMOSPHERE_WATER_REFLECT  = Loc("天空倒影", "Sky Reflection");
+COMFYATMOSPHERE_WATER_BEND     = Loc("水下扭曲", "Underwater Distortion");
+COMFYATMOSPHERE_WATER_COVER    = Loc("水下遮挡", "Underwater Cover");
+COMFYATMOSPHERE_WATER_WAKE     = Loc("尾迹", "Wake");
+COMFYATMOSPHERE_WATER_RIPPLE_DEPTH = Loc("静止涟漪深度", "Standing Ripple Depth");
+COMFYATMOSPHERE_WATER_RIPPLE_MOVING = Loc("移动涟漪深度", "Moving Ripple Depth");
+COMFYATMOSPHERE_WATER_RIPPLE_SPREAD = Loc("静止涟漪范围", "Standing Ripple Spread");
+COMFYATMOSPHERE_WATER_RIPPLE_SPREAD_MOVING = Loc("移动涟漪范围", "Moving Ripple Spread");
+COMFYATMOSPHERE_WATER_JUMP_RIPPLE = Loc("落水涟漪", "Jump Ripple");
+COMFYATMOSPHERE_GAME_GLOW = Loc("游戏泛光", "Game Glow");
+COMFYATMOSPHERE_WATER_FOAM     = Loc("泡沫", "Foam");
+COMFYATMOSPHERE_WATER_FOAM_DRAWN = Loc("绘制泡沫", "Drawn Foam");
+COMFYATMOSPHERE_WATER_FOAM_SIZE = Loc("泡沫尺寸", "Foam Size");
+COMFYATMOSPHERE_WATER_FOAM_REACH = Loc("泡沫延伸", "Foam Reach");
+COMFYATMOSPHERE_WATER_FOAM_EDGE = Loc("泡沫破碎", "Foam Breakup");
+COMFYATMOSPHERE_WATER_WAKE_FOAM = Loc("尾迹泡沫", "Wake Foam");
+COMFYATMOSPHERE_WATER_SHIP_WAKE = Loc("船只尾迹", "Ship Wake");
+COMFYATMOSPHERE_WATER_SHIP_FORWARD = Loc("船只尾迹前移", "Ship Wake Forward");
+COMFYATMOSPHERE_WATER_SHIP_DEPTH = Loc("船只尾迹深度", "Ship Wake Depth");
+COMFYATMOSPHERE_WATER_OBJECT_FOAM = Loc("物件泡沫", "Object Foam");
+COMFYATMOSPHERE_WATER_LAKE_SWASH = Loc("湖泊涌浪", "Lake Swash");
+COMFYATMOSPHERE_WATER_LAKE_FOAM = Loc("湖泊泡沫", "Lake Foam");
+COMFYATMOSPHERE_WATER_LAKE_WAVES = Loc("湖泊波浪", "Lake Waves");
+COMFYATMOSPHERE_WATER_RAIN = Loc("水面雨点", "Rain on Water");
+COMFYATMOSPHERE_LIGHTHOUSES = Loc("灯塔", "Lighthouses");
+COMFYATMOSPHERE_LIGHTHOUSE_BEAM = Loc("灯塔光束", "Lighthouse Beam");
+COMFYATMOSPHERE_LH_BEACON = Loc("灯塔灯室光", "Lighthouse Beacon");
+COMFYATMOSPHERE_LH_LENGTH = Loc("光束长度", "Beam Length");
+COMFYATMOSPHERE_LH_DISTANCE = Loc("灯塔可见距离", "Lighthouse Distance");
+COMFYATMOSPHERE_LH_WIDTH = Loc("光束宽度", "Beam Width");
+COMFYATMOSPHERE_LH_SPREAD = Loc("光束扩散", "Beam Spread");
+COMFYATMOSPHERE_LH_SPEED = Loc("光束转速", "Beam Speed");
+COMFYATMOSPHERE_LH_TWO = Loc("双光束", "Two Beams");
+COMFYATMOSPHERE_LH_GLINT = Loc("灯塔水面闪光", "Lighthouse Glint");
+COMFYATMOSPHERE_LH_FACE = Loc("波面强度", "Wave Face Strength");
+COMFYATMOSPHERE_LH_TILT = Loc("波面倾斜", "Wave Face Tilt");
+COMFYATMOSPHERE_LH_SOFT = Loc("波面柔和度", "Wave Face Softness");
+COMFYATMOSPHERE_LH_WEDGE = Loc("水面光带宽度", "Beam Width on Water");
+COMFYATMOSPHERE_WATER_OBJECT_FOAM_WIDTH = Loc("物件泡沫宽度", "Object Foam Width");
+COMFYATMOSPHERE_WATER_OPEN_FOAM = Loc("开阔水面泡沫", "Open Water Foam");
+COMFYATMOSPHERE_WATER_OPEN_FOAM_AMOUNT = Loc("开阔水面泡沫量", "Open Water Foam Amount");
+COMFYATMOSPHERE_WATER_SWASH    = Loc("涌浪", "Swash");
+COMFYATMOSPHERE_WATER_SWASH_HEIGHT = Loc("涌浪高度", "Swash Height");
+COMFYATMOSPHERE_WATER_SWASH_LENGTH = Loc("涌浪长度", "Swash Length");
+COMFYATMOSPHERE_WATER_SWASH_SPEED  = Loc("涌浪速度", "Swash Speed");
+COMFYATMOSPHERE_WATER_WET_SAND = Loc("湿沙", "Wet Sand");
+COMFYATMOSPHERE_WATER_WET_SAND_DISTANCE = Loc("湿沙距离", "Wet Sand Distance");
+COMFYATMOSPHERE_WATER_GLINT    = Loc("阳光反光", "Sun Glint");
+COMFYATMOSPHERE_WATER_MOON_GLINT = Loc("月光反光", "Moon Glint");
+COMFYATMOSPHERE_WATER_GLINT_SIZE = Loc("反光范围", "Glint Size");
+COMFYATMOSPHERE_WATER_EDGE     = Loc("水岸白线", "Edge Line");
+COMFYATMOSPHERE_WATER_EDGE_WIDTH = Loc("水岸白线宽度", "Edge Line Width");
+COMFYATMOSPHERE_WAVE_HEIGHT    = Loc("波浪高度", "Wave Height");
+COMFYATMOSPHERE_WAVE_SIZE      = Loc("波浪长度", "Wave Size");
+COMFYATMOSPHERE_SHADE_TINT     = Loc("阴影色调", "Shade Colour");
+COMFYATMOSPHERE_SUN_TINT       = Loc("阳光暖色", "Sunlight Warmth");
+COMFYATMOSPHERE_SHADOW_RESOLUTION = Loc("阴影分辨率", "Shadow Resolution");
+COMFYATMOSPHERE_SHADOW_SOFTNESS = Loc("阴影柔和度", "Shadow Softness");
+COMFYATMOSPHERE_SHADOW_EVERY   = Loc("阴影重绘间隔", "Shadow Redraw");
+COMFYATMOSPHERE_SHADOW_NEAR    = Loc("近处阴影距离", "Near Shadow Distance");
+COMFYATMOSPHERE_RAYS           = Loc("阳光光束", "Sun Rays");
+COMFYATMOSPHERE_RAYS_STRENGTH  = Loc("光束强度", "Sun Rays Strength");
+COMFYATMOSPHERE_RAYS_SOFTEN    = Loc("光束柔和度", "Sun Rays Softness");
+COMFYATMOSPHERE_RAYS_SMOOTH    = Loc("光束平滑", "Sun Rays Smoothing");
+COMFYATMOSPHERE_DEBUG_VIEW     = Loc("调试视图", "Debug View");
+COMFYATMOSPHERE_NIGHT_STRENGTH = Loc("夜间强度", "Night Strength");
+COMFYATMOSPHERE_NIGHT_DARKNESS = Loc("夜间黑暗度", "Night Darkness");
+COMFYATMOSPHERE_SPELL_BRIGHTNESS = Loc("夜间技能亮度", "Night Spell Brightness");
+COMFYATMOSPHERE_RAIN_DARKNESS = Loc("雨天黑暗度", "Rain Darkness");
+COMFYATMOSPHERE_MOONLIGHT      = Loc("月光色调", "Moonlight Colour");
+COMFYATMOSPHERE_COLOR          = Loc("颜色效果", "Color Effects");
+COMFYATMOSPHERE_DAY_SATURATION = Loc("白天饱和度", "Day Saturation");
+COMFYATMOSPHERE_NIGHT_SATURATION = Loc("夜晚饱和度", "Night Saturation");
+COMFYATMOSPHERE_CLOUDS         = Loc("云", "Clouds");
+COMFYATMOSPHERE_CLOUD_COVER    = Loc("云量", "Cloud Cover");
+COMFYATMOSPHERE_CLOUD_SHAPES_ON = Loc("云朵造型", "Cloud Shapes");
+COMFYATMOSPHERE_CLOUD_SHAPES   = Loc("云朵造型几率", "Cloud Shape Amount");
+COMFYATMOSPHERE_CLOUD_SOFTNESS = Loc("云朵柔和度", "Cloud Softness");
+COMFYATMOSPHERE_CLOUD_BILLOWS  = Loc("云朵造型起伏", "Cloud Shape Billows");
+COMFYATMOSPHERE_CLOUD_CLEARING = Loc("云朵造型镂空", "Cloud Shape Cutout");
+COMFYATMOSPHERE_CLOUD_CUTOUT_WIDTH = Loc("镂空宽度", "Cloud Shape Cutout Width");
+COMFYATMOSPHERE_CLOUD_SHAPE_SIZE = Loc("云朵造型尺寸", "Cloud Shape Size");
+COMFYATMOSPHERE_CLOUD_RESHAPE  = Loc("云朵变形", "Cloud Reshaping");
+COMFYATMOSPHERE_CLOUD_PUFFINESS = Loc("云朵蓬松度", "Cloud Puffiness");
+COMFYATMOSPHERE_CLOUD_SPEED    = Loc("云朵速度", "Cloud Speed");
+COMFYATMOSPHERE_CLOUD_TRANSITION = Loc("云朵过渡时间", "Cloud Transition Time");
+COMFYATMOSPHERE_CLOUD_SCALE    = Loc("云朵大小", "Cloud Scale");
+COMFYATMOSPHERE_CLOUD_LAYER_SOFTNESS = Loc("云层柔和度", "Cloud Layer Softness");
+COMFYATMOSPHERE_MIST           = Loc("雾", "Fog");
+COMFYATMOSPHERE_MIST_DENSITY   = Loc("雾浓度", "Fog Density");
+COMFYATMOSPHERE_MIST_HEIGHT    = Loc("雾层高度", "Fog Height");
+COMFYATMOSPHERE_MIST_BRIGHTNESS = Loc("雾亮度", "Fog Brightness");
+COMFYATMOSPHERE_MIST_SUN       = Loc("雾中阳光", "Fog Sunlight");
+COMFYATMOSPHERE_MIST_TOWARD    = Loc("雾朝阳方向", "Fog Toward the Sun");
+COMFYATMOSPHERE_MIST_HORIZON   = Loc("地平线雾光", "Fog Horizon Glow");
+COMFYATMOSPHERE_MIST_REACH     = Loc("雾的可见距离", "Fog Reach");
+COMFYATMOSPHERE_MIST_SKY       = Loc("天空中的雾", "Fog on Sky");
+COMFYATMOSPHERE_MIST_PATCHES   = Loc("雾的斑块感", "Fog Patchiness");
+COMFYATMOSPHERE_MIST_LOW       = Loc("低地薄雾", "Low Ground Mist");
+COMFYATMOSPHERE_MIST_WATER     = Loc("水面薄雾", "Water Mist");
+COMFYATMOSPHERE_MIST_MORNING   = Loc("晨雾", "Morning Mist");
+COMFYATMOSPHERE_MIST_LAMPS     = Loc("雾中灯光", "Lamps in Mist");
+COMFYATMOSPHERE_MIST_WIND      = Loc("风速", "Wind Speed");
+COMFYATMOSPHERE_MIST_WIND_DIR  = Loc("风向", "Wind Direction");
+COMFYATMOSPHERE_GRASS          = Loc("草", "Grass");
+COMFYATMOSPHERE_GRASS_WIND     = Loc("风吹草动", "Grass Wind");
+COMFYATMOSPHERE_GRASS_SPEED    = Loc("草浪速度", "Grass Wave Speed");
+COMFYATMOSPHERE_GRASS_WAVE     = Loc("草浪波长", "Grass Wave Length");
+COMFYATMOSPHERE_GRASS_WIND_DIR = Loc("草的风向", "Grass Wind Direction");
+COMFYATMOSPHERE_GRASS_LEAN     = Loc("草倾斜度", "Grass Lean");
+COMFYATMOSPHERE_GRASS_PARTING  = Loc("草丛分开", "Grass Parting");
+COMFYATMOSPHERE_GRASS_RADIUS   = Loc("草丛分开半径", "Grass Parting Radius");
+COMFYATMOSPHERE_FOLIAGE_DENSITY = Loc("植被密度", "Foliage Density");
 
 local ENTRIES = {
 	-- name is a KEY, not a string: the panel does _G[option.name] to get the label.
@@ -184,20 +206,20 @@ local ENTRIES = {
 		-- Every effect at once. The panel can make a control depend on one CVar only, and the others
 		-- depend on their own boxes, so they stay movable while this is off; they do nothing then.
 		name = "COMFYATMOSPHERE_MASTER",
-		desc = "All the effects on this page at once. Off, the game looks as it does without the mod.",
+		desc = Loc("一次开关本页所有效果。关闭后，画面与未安装本模组时相同。", "All the effects on this page at once. Off, the game looks as it does without the mod."),
 		type = "checkbutton",
 		cvar = "comfyAtmosphere",
 	},
 	{
 		name = "COMFYATMOSPHERE_VOLUME",
-		desc = "Fog glows where sunlight reaches it and stays dark where leaves and walls shade it.",
+		desc = Loc("阳光照到的雾气会发亮，被树叶和墙壁遮住的地方则保持昏暗。", "Fog glows where sunlight reaches it and stays dark where leaves and walls shade it."),
 		type = "checkbutton",
 		cvar = "comfyVolume",
-		warning = "Costs the most frame rate of these settings: it draws the world a second time, from the sun.",
+		warning = Loc("这些设置中最耗帧率的一项：它需要从太阳的角度把世界再绘制一遍。", "Costs the most frame rate of these settings: it draws the world a second time, from the sun."),
 	},
 	{
 		name = "COMFYATMOSPHERE_VOLUME_STRENGTH",
-		desc = "How bright the lit fog is.",
+		desc = Loc("被照亮的雾有多亮。", "How bright the lit fog is."),
 		type = "slider",
 		cvar = "comfyVolumeStrength",
 		dependency = { "comfyVolume", "1" },
@@ -210,7 +232,7 @@ local ENTRIES = {
 		-- Three positions: 1 low, 2 medium, 3 high. Without numberLabels the panel labels the ends Low
 		-- and High (OptionsFrame.lua in patch-9.mpq).
 		name = "COMFYATMOSPHERE_VOLUME_QUALITY",
-		desc = "Lower runs faster.",
+		desc = Loc("数值越低，运行越快。", "Lower runs faster."),
 		type = "slider",
 		cvar = "comfyVolumeQuality",
 		dependency = { "comfyVolume", "1" },
@@ -221,7 +243,7 @@ local ENTRIES = {
 	{
 		-- Thousandths: comfyatmos.dll divides by 1000 for [volume] density (15 is 0.015).
 		name = "COMFYATMOSPHERE_VOLUME_DENSITY",
-		desc = "How thick the air is. Higher gives brighter shafts through the trees.",
+		desc = Loc("空气的浓稠程度。越高，穿过树间的光柱越亮。", "How thick the air is. Higher gives brighter shafts through the trees."),
 		type = "slider",
 		cvar = "comfyVolumeDensity",
 		dependency = { "comfyVolume", "1" },
@@ -233,7 +255,7 @@ local ENTRIES = {
 	{
 		-- Yards, [volume] maxDistance. Shorter samples the air more finely: sharper shafts close by.
 		name = "COMFYATMOSPHERE_VOLUME_DISTANCE",
-		desc = "How far away, in yards, the light still glows. Shorter makes the shafts near you sharper.",
+		desc = Loc("光晕能延伸多远（码）。越短，近处的光柱越清晰。", "How far away, in yards, the light still glows. Shorter makes the shafts near you sharper."),
 		type = "slider",
 		cvar = "comfyVolumeDistance",
 		dependency = { "comfyVolume", "1" },
@@ -245,7 +267,7 @@ local ENTRIES = {
 	{
 		-- Thousandths: comfyatmos.dll divides by 1000 for [volume] anisotropy (25 is 0.025).
 		name = "COMFYATMOSPHERE_VOLUME_DIRECTION",
-		desc = "0 glows the same from every side. Higher glows more when you look toward the sun.",
+		desc = Loc("0 表示各个方向的光晕相同。越高，朝太阳方向看时越亮。", "0 glows the same from every side. Higher glows more when you look toward the sun."),
 		type = "slider",
 		cvar = "comfyVolumeDirection",
 		dependency = { "comfyVolume", "1" },
@@ -258,14 +280,14 @@ local ENTRIES = {
 		-- The fog rides on the light's march. Without the light the march runs for the fog alone, with no
 		-- shadow map (2026-10-02).
 		name = "COMFYATMOSPHERE_MIST",
-		desc = "Fog that lies on the ground and thins higher up. The sun lights it. With Volumetric Light on, it shows shafts where trees and walls shade it.",
+		desc = Loc("贴地而卧、越高越稀薄的雾。太阳会照亮它。开启体积光后，被树木和墙壁遮挡处会显出光柱。", "Fog that lies on the ground and thins higher up. The sun lights it. With Volumetric Light on, it shows shafts where trees and walls shade it."),
 		type = "checkbutton",
 		cvar = "comfyMist",
 	},
 	{
 		-- Ten-thousandths a yard: comfyatmos.dll divides by 10000 for [fog] density (40 is 0.004).
 		name = "COMFYATMOSPHERE_MIST_DENSITY",
-		desc = "How thick the fog is at the ground. Higher, you see less far.",
+		desc = Loc("贴地雾的浓度。越高，看得越近。", "How thick the fog is at the ground. Higher, you see less far."),
 		type = "slider",
 		cvar = "comfyMistDensity",
 		dependency = { "comfyMist", "1" },
@@ -277,7 +299,7 @@ local ENTRIES = {
 	{
 		-- Yards, [fog] height: the fog thins by 2.7 times every this many yards up.
 		name = "COMFYATMOSPHERE_MIST_HEIGHT",
-		desc = "How deep the fog layer is, in yards. Lower keeps it on the ground; higher fills the air.",
+		desc = Loc("雾层的高度（码）。越低越贴地；越高则弥漫在空中。", "How deep the fog layer is, in yards. Lower keeps it on the ground; higher fills the air."),
 		type = "slider",
 		cvar = "comfyMistHeight",
 		dependency = { "comfyMist", "1" },
@@ -289,7 +311,7 @@ local ENTRIES = {
 	{
 		-- Percent: [fog] brightness, the sky's light on the fog (the game's fog colour times this).
 		name = "COMFYATMOSPHERE_MIST_BRIGHTNESS",
-		desc = "How bright the fog is in the shade. 100 is the game's own fog colour.",
+		desc = Loc("背光处雾的亮度。100 为游戏原本的雾色。", "How bright the fog is in the shade. 100 is the game's own fog colour."),
 		type = "slider",
 		cvar = "comfyMistBrightness",
 		dependency = { "comfyMist", "1" },
@@ -301,7 +323,7 @@ local ENTRIES = {
 	{
 		-- Tenths: comfyatmos.dll divides by 10 for [fog] sunLight (40 is 4).
 		name = "COMFYATMOSPHERE_MIST_SUN",
-		desc = "How brightly the sun lights the fog.",
+		desc = Loc("太阳照亮雾的程度。", "How brightly the sun lights the fog."),
 		type = "slider",
 		cvar = "comfyMistSun",
 		dependency = { "comfyMist", "1" },
@@ -313,7 +335,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [fog] toward (2026-10-08).
 		name = "COMFYATMOSPHERE_MIST_TOWARD",
-		desc = "How much brighter the fog glows looking toward the sun, and darker looking away. 0 is the same from every side.",
+		desc = Loc("朝太阳方向看时雾变亮的程度，背向时则变暗。0 表示各方向相同。", "How much brighter the fog glows looking toward the sun, and darker looking away. 0 is the same from every side."),
 		type = "slider",
 		cvar = "comfyMistToward",
 		dependency = { "comfyMist", "1" },
@@ -325,7 +347,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [fog] horizonGlow (2026-10-08).
 		name = "COMFYATMOSPHERE_MIST_HORIZON",
-		desc = "With the sun low, how brightly the fog glows along the horizon in the sun's colour, brightest under the sun. 0 is none.",
+		desc = Loc("太阳偏低时，雾沿地平线泛出阳光色彩的程度，太阳正下方最亮。0 为无。", "With the sun low, how brightly the fog glows along the horizon in the sun's colour, brightest under the sun. 0 is none."),
 		type = "slider",
 		cvar = "comfyMistHorizon",
 		dependency = { "comfyMist", "1" },
@@ -337,7 +359,7 @@ local ENTRIES = {
 	{
 		-- Yards, [fog] reach. Past it the game's own fog is the far wall.
 		name = "COMFYATMOSPHERE_MIST_REACH",
-		desc = "How far away, in yards, the fog still gathers. Lower lets you see further across open land and sea.",
+		desc = Loc("雾能聚集的最远距离（码）。越低，越能看远开阔的陆地与海面。", "How far away, in yards, the fog still gathers. Lower lets you see further across open land and sea."),
 		type = "slider",
 		cvar = "comfyMistReach",
 		dependency = { "comfyMist", "1" },
@@ -349,7 +371,7 @@ local ENTRIES = {
 	{
 		-- Yards, [fog] skyDistance: how far a line of sight to the sky gathers fog.
 		name = "COMFYATMOSPHERE_MIST_SKY",
-		desc = "How much the fog covers the sky, in yards of fog. 0 leaves the sky clear; higher hides the horizon.",
+		desc = Loc("雾对天空的覆盖程度（以雾的码数计）。0 让天空清朗；越高越会遮住地平线。", "How much the fog covers the sky, in yards of fog. 0 leaves the sky clear; higher hides the horizon."),
 		type = "slider",
 		cvar = "comfyMistSky",
 		dependency = { "comfyMist", "1" },
@@ -361,7 +383,7 @@ local ENTRIES = {
 	{
 		-- Percent: [fog] patchiness.
 		name = "COMFYATMOSPHERE_MIST_PATCHES",
-		desc = "0 is an even fog. Higher breaks it into patches with clear air between them.",
+		desc = Loc("0 为均匀的雾。越高越会碎成一块块，块与块之间是清澈的空气。", "0 is an even fog. Higher breaks it into patches with clear air between them."),
 		type = "slider",
 		cvar = "comfyMistPatches",
 		dependency = { "comfyMist", "1" },
@@ -373,7 +395,7 @@ local ENTRIES = {
 	{
 		-- Percent: [fog] lowGround. 150 makes a valley 25 yards deep hold 2.5 times the fog.
 		name = "COMFYATMOSPHERE_MIST_LOW",
-		desc = "Extra mist in valleys and hollows. 0 is none.",
+		desc = Loc("山谷和洼地中额外的薄雾。0 为无。", "Extra mist in valleys and hollows. 0 is none."),
 		type = "slider",
 		cvar = "comfyMistLow",
 		dependency = { "comfyMist", "1" },
@@ -385,7 +407,7 @@ local ENTRIES = {
 	{
 		-- Percent: [fog] water. 100 doubles the fog over water.
 		name = "COMFYATMOSPHERE_MIST_WATER",
-		desc = "Extra mist over rivers, lakes and the sea. 0 is none.",
+		desc = Loc("河流、湖泊和海面上额外的薄雾。0 为无。", "Extra mist over rivers, lakes and the sea. 0 is none."),
 		type = "slider",
 		cvar = "comfyMistWater",
 		dependency = { "comfyMist", "1" },
@@ -397,7 +419,7 @@ local ENTRIES = {
 	{
 		-- Percent: [fog] morning. 100 doubles the fog at dawn and adds half at dusk.
 		name = "COMFYATMOSPHERE_MIST_MORNING",
-		desc = "Extra mist at dawn, and half as much at dusk. 0 is none.",
+		desc = Loc("黎明时额外的薄雾，黄昏时为其一半。0 为无。", "Extra mist at dawn, and half as much at dusk. 0 is none."),
 		type = "slider",
 		cvar = "comfyMistMorning",
 		dependency = { "comfyMist", "1" },
@@ -409,7 +431,7 @@ local ENTRIES = {
 	{
 		-- Percent: [fog] lampMist.
 		name = "COMFYATMOSPHERE_MIST_LAMPS",
-		desc = "How much brighter lamps glow in thick mist. 0 is no change.",
+		desc = Loc("浓雾中灯光变亮的程度。0 表示没有变化。", "How much brighter lamps glow in thick mist. 0 is no change."),
 		type = "slider",
 		cvar = "comfyMistLamps",
 		dependency = { "comfyMist", "1" },
@@ -421,7 +443,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard a second: comfyatmos.dll divides by 10 for [fog] windSpeed (20 is 2).
 		name = "COMFYATMOSPHERE_MIST_WIND",
-		desc = "How fast the wind carries the fog patches.",
+		desc = Loc("风推动雾块的速度。", "How fast the wind carries the fog patches."),
 		type = "slider",
 		cvar = "comfyMistWind",
 		dependency = { "comfyMist", "1" },
@@ -433,7 +455,7 @@ local ENTRIES = {
 	{
 		-- Degrees, [fog] windDeg: the way the wind blows. 0 north, 90 east.
 		name = "COMFYATMOSPHERE_MIST_WIND_DIR",
-		desc = "The way the wind blows, in degrees: 0 north, 90 east, 180 south, 270 west.",
+		desc = Loc("风吹的方向（度）：0 北，90 东，180 南，270 西。", "The way the wind blows, in degrees: 0 north, 90 east, 180 south, 270 west."),
 		type = "slider",
 		cvar = "comfyMistWindDir",
 		dependency = { "comfyMist", "1" },
@@ -445,7 +467,7 @@ local ENTRIES = {
 	{
 		-- [lamps] enabled. Night Darkness is drawn in the lamps' pass but stays on without them.
 		name = "COMFYATMOSPHERE_LAMPS",
-		desc = "Lamps, candles and torches glow in the air and light the walls and ground near them. Needs Volumetric Light on.",
+		desc = Loc("灯、蜡烛和火把在空气中发出光晕，并照亮附近的墙壁与地面。需要开启体积光。", "Lamps, candles and torches glow in the air and light the walls and ground near them. Needs Volumetric Light on."),
 		type = "checkbutton",
 		cvar = "comfyLamps",
 		dependency = { "comfyVolume", "1" },
@@ -453,7 +475,7 @@ local ENTRIES = {
 	{
 		-- [lamps] strength: the glow around lamps, candles and torches and their light on the walls near them.
 		name = "COMFYATMOSPHERE_LAMP_GLOW",
-		desc = "How strongly lamps, candles and torches glow and light the walls and ground near them.",
+		desc = Loc("灯、蜡烛和火把发光并照亮附近墙壁与地面的强度。", "How strongly lamps, candles and torches glow and light the walls and ground near them."),
 		type = "slider",
 		cvar = "comfyLampGlow",
 		dependency = { "comfyLamps", "1" },
@@ -465,7 +487,7 @@ local ENTRIES = {
 	{
 		-- Percent: [lamps] fogReach. 100 fades a lamp's glow as the game fades its lamp sprites in the fog.
 		name = "COMFYATMOSPHERE_LAMP_DISTANCE",
-		desc = "How far away lamps still glow. At 100 they fade into the fog as the game's own lamp glows do.",
+		desc = Loc("灯光能照到的距离。100 时与游戏自带的灯光一样随雾淡出。", "How far away lamps still glow. At 100 they fade into the fog as the game's own lamp glows do."),
 		type = "slider",
 		cvar = "comfyLampDistance",
 		dependency = { "comfyLamps", "1" },
@@ -477,7 +499,7 @@ local ENTRIES = {
 	{
 		-- Percent: [lamps] lanternLight.
 		name = "COMFYATMOSPHERE_LANTERN_LIGHT",
-		desc = "How brightly lampposts, lanterns, candles and chandeliers glow and light the ground and walls near them.",
+		desc = Loc("路灯、灯笼、蜡烛和吊灯发光并照亮附近地面与墙壁的亮度。", "How brightly lampposts, lanterns, candles and chandeliers glow and light the ground and walls near them."),
 		type = "slider",
 		cvar = "comfyLanternLight",
 		dependency = { "comfyLamps", "1" },
@@ -489,7 +511,7 @@ local ENTRIES = {
 	{
 		-- Percent: [lamps] torchLight. The game lights its models with its own torches already.
 		name = "COMFYATMOSPHERE_TORCH_LIGHT",
-		desc = "How brightly torches, braziers, campfires and the torches NPCs carry glow and light the ground and walls near them. The game lights characters near them already, so at 100 they are lit twice.",
+		desc = Loc("火把、火盆、营火以及 NPC 手持火把发光并照亮附近地面与墙壁的亮度。游戏本就会照亮附近的角色，因此 100 时会被照亮两次。", "How brightly torches, braziers, campfires and the torches NPCs carry glow and light the ground and walls near them. The game lights characters near them already, so at 100 they are lit twice."),
 		type = "slider",
 		cvar = "comfyTorchLight",
 		dependency = { "comfyLamps", "1" },
@@ -501,7 +523,7 @@ local ENTRIES = {
 	{
 		-- Percent: [lamps] indoors.
 		name = "COMFYATMOSPHERE_INDOOR_LAMPS",
-		desc = "How bright lamps, candles and fires are while you are inside a building. A room holds many lights close together.",
+		desc = Loc("身处建筑内时，灯、蜡烛和火光的亮度。一个房间里往往挤着许多光源。", "How bright lamps, candles and fires are while you are inside a building. A room holds many lights close together."),
 		type = "slider",
 		cvar = "comfyIndoorLamps",
 		dependency = { "comfyLamps", "1" },
@@ -513,7 +535,7 @@ local ENTRIES = {
 	{
 		-- Percent: [lamps] day, of the night's strength. The change follows the game clock at dusk and dawn.
 		name = "COMFYATMOSPHERE_LAMPS_DAY",
-		desc = "How bright lamps, candles and torches are by day, as a share of their night brightness. 0 puts them out by day. Inside buildings, Indoor Lamps applies instead.",
+		desc = Loc("白天灯、蜡烛和火把的亮度，按夜间亮度的比例计。0 表示白天熄灭。在建筑内则以“室内灯光”为准。", "How bright lamps, candles and torches are by day, as a share of their night brightness. 0 puts them out by day. Inside buildings, Indoor Lamps applies instead."),
 		type = "slider",
 		cvar = "comfyLampsDay",
 		dependency = { "comfyLamps", "1" },
@@ -526,28 +548,28 @@ local ENTRIES = {
 		-- The sun shadows use the volumetric light's shadow map, so they need it on. While both are on,
 		-- the round shadow the game draws under each character is turned off (SyncUnitShadow below).
 		name = "COMFYATMOSPHERE_SUN_SHADOWS",
-		desc = "Trees, buildings and characters shade the ground and each other. Replaces the round shadow under characters. Needs Volumetric Light on.",
+		desc = Loc("树木、建筑和角色会在地面及彼此身上投下阴影。将取代角色脚下的圆形阴影。需要开启体积光。", "Trees, buildings and characters shade the ground and each other. Replaces the round shadow under characters. Needs Volumetric Light on."),
 		type = "checkbutton",
 		cvar = "comfySunShadows",
 		dependency = { "comfyVolume", "1" },
 	},
 	{
 		name = "COMFYATMOSPHERE_SHADOWS_WORLD",
-		desc = "Terrain, buildings, trees and doodads cast shadows. Off, the ground keeps the game's own shadows.",
+		desc = Loc("地形、建筑、树木和装饰物投下阴影。关闭后，地面保留游戏自带的阴影。", "Terrain, buildings, trees and doodads cast shadows. Off, the ground keeps the game's own shadows."),
 		type = "checkbutton",
 		cvar = "comfySunShadowsWorld",
 		dependency = { "comfySunShadows", "1" },
 	},
 	{
 		name = "COMFYATMOSPHERE_SHADOWS_UNITS",
-		desc = "Players and creatures cast shadows. Off, they get the game's round shadow instead.",
+		desc = Loc("玩家和生物投下阴影。关闭后，改用游戏自带的圆形阴影。", "Players and creatures cast shadows. Off, they get the game's round shadow instead."),
 		type = "checkbutton",
 		cvar = "comfySunShadowsUnits",
 		dependency = { "comfySunShadows", "1" },
 	},
 	{
 		name = "COMFYATMOSPHERE_SHADOW_LOCK",
-		desc = "Shadows keep one angle all day, as the game's own shadows do, instead of following the sun.",
+		desc = Loc("阴影全天保持同一角度（与游戏自带阴影一样），不随太阳移动。", "Shadows keep one angle all day, as the game's own shadows do, instead of following the sun."),
 		type = "checkbutton",
 		cvar = "comfyShadowLock",
 		dependency = { "comfySunShadows", "1" },
@@ -555,7 +577,7 @@ local ENTRIES = {
 	{
 		-- Degrees from straight down, [sunshadows] lockTilt.
 		name = "COMFYATMOSPHERE_SHADOW_TILT",
-		desc = "With Lock Shadow Angle: how far from straight down the light comes, in degrees. Lower gives shorter shadows.",
+		desc = Loc("开启“固定阴影角度”时，光线偏离垂直方向的角度（度）。越小，阴影越短。", "With Lock Shadow Angle: how far from straight down the light comes, in degrees. Lower gives shorter shadows."),
 		type = "slider",
 		cvar = "comfyShadowTilt",
 		dependency = { "comfyShadowLock", "1" },
@@ -567,7 +589,7 @@ local ENTRIES = {
 	{
 		-- Degrees: [sunshadows] riseFrom (2026-10-14).
 		name = "COMFYATMOSPHERE_SHADOW_RISE_FROM",
-		desc = "With the sun or moon lower than this, in degrees, the shadows' light climbs back up as it sinks, over the next 12 degrees down, so the shadows stay short. 0 is never.",
+		desc = Loc("当太阳或月亮低于此角度（度）时，光线角度会随其继续下沉而在接下来 12 度内回升，使阴影保持较短。0 表示不启用。", "With the sun or moon lower than this, in degrees, the shadows' light climbs back up as it sinks, over the next 12 degrees down, so the shadows stay short. 0 is never."),
 		type = "slider",
 		cvar = "comfyShadowRiseFrom",
 		dependency = { "comfySunShadows", "1", "comfyShadowLock", "0" },
@@ -579,7 +601,7 @@ local ENTRIES = {
 	{
 		-- Degrees: [sunshadows] highest (2026-10-15).
 		name = "COMFYATMOSPHERE_SHADOW_HIGHEST",
-		desc = "The highest the shadows' light stands, in degrees: at noon, and at the end of the climb under Low Sun From. Lower gives longer shadows; 90 is straight down.",
+		desc = Loc("阴影光线能达到的最高角度（度）：正午时，以及“低太阳起始角度”回升结束时的角度。越小阴影越长；90 为垂直向下。", "The highest the shadows' light stands, in degrees: at noon, and at the end of the climb under Low Sun From. Lower gives longer shadows; 90 is straight down."),
 		type = "slider",
 		cvar = "comfyShadowHighest",
 		dependency = { "comfySunShadows", "1", "comfyShadowLock", "0" },
@@ -590,7 +612,7 @@ local ENTRIES = {
 	},
 	{
 		name = "COMFYATMOSPHERE_SUN_SHADOW_STRENGTH",
-		desc = "How dark the shadows are.",
+		desc = Loc("阴影的深浅。", "How dark the shadows are."),
 		type = "slider",
 		cvar = "comfySunShadowStrength",
 		dependency = { "comfyVolume", "1" },
@@ -601,7 +623,7 @@ local ENTRIES = {
 	},
 	{
 		name = "COMFYATMOSPHERE_SHADOWS_NIGHT",
-		desc = "The shadows the moon casts at night. 100 is as dark as by day. 0 is off.",
+		desc = Loc("夜间月亮投下的阴影。100 与白天一样深。0 为关闭。", "The shadows the moon casts at night. 100 is as dark as by day. 0 is off."),
 		type = "slider",
 		cvar = "comfySunShadowsNight",
 		dependency = { "comfySunShadows", "1" },
@@ -612,7 +634,7 @@ local ENTRIES = {
 	},
 	{
 		name = "COMFYATMOSPHERE_SHADOWS_UNIT_STRENGTH",
-		desc = "Makes the shadows of players and creatures darker than the world's, also inside the shade of a building. 0 makes them as dark as the world's.",
+		desc = Loc("让玩家和生物的阴影比世界阴影更深，在建筑阴影内也一样。0 表示与世界阴影同深。", "Makes the shadows of players and creatures darker than the world's, also inside the shade of a building. 0 makes them as dark as the world's."),
 		type = "slider",
 		cvar = "comfySunShadowsUnitStrength",
 		dependency = { "comfySunShadowsUnits", "1" },
@@ -624,7 +646,7 @@ local ENTRIES = {
 	{
 		-- Percent: comfyatmos.dll takes it as [sunshadows] bodyShade.
 		name = "COMFYATMOSPHERE_SHADOWS_BODY",
-		desc = "How dark the shade is on the body of a player or creature, on its side away from the sun. 100 is the darkest. 0 is off: the body keeps only the game's own lighting. The shadow it casts does not change.",
+		desc = Loc("玩家或生物背光一侧身体上的暗部深度。100 最深。0 为关闭：身体只保留游戏原本的光照。它投下的阴影不受影响。", "How dark the shade is on the body of a player or creature, on its side away from the sun. 100 is the darkest. 0 is off: the body keeps only the game's own lighting. The shadow it casts does not change."),
 		type = "slider",
 		cvar = "comfySunShadowsBody",
 		dependency = { "comfySunShadowsUnits", "1" },
@@ -636,7 +658,7 @@ local ENTRIES = {
 	{
 		-- Percent: comfyatmos.dll divides by 100 for [sunshadows] water.
 		name = "COMFYATMOSPHERE_SHADOW_ON_WATER",
-		desc = "How dark a shadow is on the water's surface, against one on the ground, with a soft edge. The bed under clear water keeps its own shadow. 0 is none on the surface.",
+		desc = Loc("阴影投在水面上的深度（相对于地面阴影），边缘柔和。清澈水面下的水底保留自己的阴影。0 表示水面无阴影。", "How dark a shadow is on the water's surface, against one on the ground, with a soft edge. The bed under clear water keeps its own shadow. 0 is none on the surface."),
 		type = "slider",
 		cvar = "comfyShadowOnWater",
 		dependency = { "comfySunShadows", "1" },
@@ -648,7 +670,7 @@ local ENTRIES = {
 	{
 		-- Seconds: comfyatmos.dll takes it as [sun] glide.
 		name = "COMFYATMOSPHERE_SUN_GLIDE",
-		desc = "Seconds at least that the shadows, sun rays and light take to follow a step of the sun. The sky moves the sun once a game minute, and each move is spread over the minute. 0 follows at once.",
+		desc = Loc("阴影、光束和光照跟随太阳每步移动所需的最少秒数。天空每个游戏分钟移动太阳一次，每次移动分摊在这一分钟内。0 为立即跟随。", "Seconds at least that the shadows, sun rays and light take to follow a step of the sun. The sky moves the sun once a game minute, and each move is spread over the minute. 0 follows at once."),
 		type = "slider",
 		cvar = "comfySunGlide",
 		dependency = { "comfyVolume", "1" },
@@ -660,7 +682,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [sunshadows] leafShade.
 		name = "COMFYATMOSPHERE_TREE_SHADE",
-		desc = "How dark the shadows of trees and bushes are. They still show inside the shadow of a hill or a mountain.",
+		desc = Loc("树木和灌木阴影的深浅。即使在山丘或高山的阴影里，它们仍然可见。", "How dark the shadows of trees and bushes are. They still show inside the shadow of a hill or a mountain."),
 		type = "slider",
 		cvar = "comfyTreeShade",
 		dependency = { "comfyVolume", "1" },
@@ -672,7 +694,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard: comfyatmos.dll divides it by 10 for [sunshadows] foliageRadius (2026-10-08).
 		name = "COMFYATMOSPHERE_FOLIAGE_SIZE",
-		desc = "The ground's grass and ferns take the shade of the ground round them, this many tenths of a yard across, so a plant is dark under cover and lit in the open, with no dapples on it. 0 lets the shade fall on them as it falls.",
+		desc = Loc("地面上的草和蕨类取周围地面（以此值的十分之一码为半径）的明暗，使植物在遮蔽处变暗、在开阔处变亮，而不会出现斑驳光点。0 表示阴影按原本方式落在它们身上。", "The ground's grass and ferns take the shade of the ground round them, this many tenths of a yard across, so a plant is dark under cover and lit in the open, with no dapples on it. 0 lets the shade fall on them as it falls."),
 		type = "slider",
 		cvar = "comfyFoliageShadeSize",
 		dependency = { "comfyVolume", "1" },
@@ -684,7 +706,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [sunshadows] foliageEdge (2026-10-08).
 		name = "COMFYATMOSPHERE_FOLIAGE_EDGE",
-		desc = "How softly a plant goes from lit to dark at the edge of a shadow. Low switches it at once; high blends it over a wider edge.",
+		desc = Loc("植物在阴影边缘由亮转暗的柔和程度。低值会瞬间切换；高值在更宽的边缘上渐变。", "How softly a plant goes from lit to dark at the edge of a shadow. Low switches it at once; high blends it over a wider edge."),
 		type = "slider",
 		cvar = "comfyFoliageShadeEdge",
 		dependency = { "comfyVolume", "1" },
@@ -696,7 +718,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard: comfyatmos.dll divides it by 10 for [sunshadows] foliageSlack (2026-10-08).
 		name = "COMFYATMOSPHERE_FOLIAGE_SELF",
-		desc = "The ground's grass and ferns take no shade from leaves nearer than this many tenths of a yard: their own and their neighbours'. Higher stops a tall fern shading itself; a tree's crown higher up still shades it.",
+		desc = Loc("地面上的草和蕨类不会接收比此距离（十分之一码）更近的叶片投下的阴影，包括自身的和邻近的。提高后可避免高蕨类给自己遮阴；更高处的树冠仍会给它遮阴。", "The ground's grass and ferns take no shade from leaves nearer than this many tenths of a yard: their own and their neighbours'. Higher stops a tall fern shading itself; a tree's crown higher up still shades it."),
 		type = "slider",
 		cvar = "comfyFoliageSelfShade",
 		dependency = { "comfyVolume", "1" },
@@ -708,7 +730,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [sunshadows] foliageUnits (2026-10-08).
 		name = "COMFYATMOSPHERE_FOLIAGE_UNITS",
-		desc = "How much of the shadows of characters and creatures falls on the ground's grass and ferns. 0 is none, so a passer-by does not print its shape on them.",
+		desc = Loc("角色和生物的阴影有多少落在草丛与蕨类上。0 为无，路过者不会在上面留下形状。", "How much of the shadows of characters and creatures falls on the ground's grass and ferns. 0 is none, so a passer-by does not print its shape on them."),
 		type = "slider",
 		cvar = "comfyFoliageCreatureShadow",
 		dependency = { "comfyVolume", "1" },
@@ -720,14 +742,102 @@ local ENTRIES = {
 	{
 		-- comfyatmos.dll takes it as [water] enabled.
 		name = "COMFYATMOSPHERE_WATER",
-		desc = "The water's colour, waves and sun glint, the foam and wet sand at the shore, and ripples round anyone in the water. Off, the game draws its own water.",
+		desc = Loc("水的颜色、波浪与阳光反光，岸边的泡沫和湿沙，以及水中人物周围的涟漪。关闭后，游戏绘制自带的水面。", "The water's colour, waves and sun glint, the foam and wet sand at the shore, and ripples round anyone in the water. Off, the game draws its own water."),
 		type = "checkbutton",
 		cvar = "comfyWater",
 	},
 	{
+		-- [water] splitColour (2026-12-22): the sea and lakes each their own deep colour. Off, the sky's colour
+		-- for the place and the hour is used as before; on, the six RGB sliders below apply.
+		name = "COMFYATMOSPHERE_WATER_SPLIT",
+		desc = Loc("独立水域颜色：开启后可以分别设置大海和湖泊（含河流、池塘）的水体颜色，下方六个滑块才可拖动；关闭时按原来的天空取色逻辑。", "Separate water colours: when on, the sea and the lakes (rivers and ponds too) take their colours from the six sliders below; when off, the water takes its colour from the sky as before."),
+		type = "checkbutton",
+		cvar = "comfyWaterSplit",
+	},
+	{
+		-- A heading row (only the Atmosphere window draws it; the options page leaves it out).
+		name = "COMFYATMOSPHERE_WATER_SEA_HEADING",
+		type = "heading",
+		cvar = "comfyWaterSplit",
+		dependency = { "comfyWaterSplit", "1" },
+	},
+	{
+		name = "COMFYATMOSPHERE_WATER_SEA_R",
+		desc = Loc("海水颜色的红色分量（0–255）。深水颜色按该 RGB 的色相显示，亮度与水面亮度设置一致。", "The red part of the sea's colour (0-255). Deep water takes the hue of this RGB, at the brightness the Water Brightness slider sets."),
+		type = "slider",
+		cvar = "comfyWaterSeaR",
+		dependency = { "comfyWaterSplit", "1" },
+		minval = 0,
+		maxval = 255,
+		step = 1,
+		numberLabels = 1,
+	},
+	{
+		name = "COMFYATMOSPHERE_WATER_SEA_G",
+		desc = Loc("海水颜色的绿色分量（0–255）。", "The green part of the sea's colour (0-255)."),
+		type = "slider",
+		cvar = "comfyWaterSeaG",
+		dependency = { "comfyWaterSplit", "1" },
+		minval = 0,
+		maxval = 255,
+		step = 1,
+		numberLabels = 1,
+	},
+	{
+		name = "COMFYATMOSPHERE_WATER_SEA_B",
+		desc = Loc("海水颜色的蓝色分量（0–255）。", "The blue part of the sea's colour (0-255)."),
+		type = "slider",
+		cvar = "comfyWaterSeaB",
+		dependency = { "comfyWaterSplit", "1" },
+		minval = 0,
+		maxval = 255,
+		step = 1,
+		numberLabels = 1,
+	},
+	{
+		name = "COMFYATMOSPHERE_WATER_LAKE_HEADING",
+		type = "heading",
+		cvar = "comfyWaterSplit",
+		dependency = { "comfyWaterSplit", "1" },
+	},
+	{
+		name = "COMFYATMOSPHERE_WATER_LAKE_R",
+		desc = Loc("湖泊颜色的红色分量（0–255）。湖泊、池塘和河流都使用这组颜色。", "The red part of the lake's colour (0-255). Lakes, ponds and rivers all use this colour."),
+		type = "slider",
+		cvar = "comfyWaterLakeR",
+		dependency = { "comfyWaterSplit", "1" },
+		minval = 0,
+		maxval = 255,
+		step = 1,
+		numberLabels = 1,
+	},
+	{
+		name = "COMFYATMOSPHERE_WATER_LAKE_G",
+		desc = Loc("湖泊颜色的绿色分量（0–255）。", "The green part of the lake's colour (0-255)."),
+		type = "slider",
+		cvar = "comfyWaterLakeG",
+		dependency = { "comfyWaterSplit", "1" },
+		minval = 0,
+		maxval = 255,
+		step = 1,
+		numberLabels = 1,
+	},
+	{
+		name = "COMFYATMOSPHERE_WATER_LAKE_B",
+		desc = Loc("湖泊颜色的蓝色分量（0–255）。", "The blue part of the lake's colour (0-255)."),
+		type = "slider",
+		cvar = "comfyWaterLakeB",
+		dependency = { "comfyWaterSplit", "1" },
+		minval = 0,
+		maxval = 255,
+		step = 1,
+		numberLabels = 1,
+		spaceAfter = 14,    -- a blank row under the lake's sliders, apart from the options after them
+	},
+	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] sunset (2026-10-07).
 		name = "COMFYATMOSPHERE_WATER_SUNSET",
-		desc = "How much more of the sky's red glow the water reflects with the sun low. 0 is none.",
+		desc = Loc("太阳偏低时，水面额外反射天空红霞的程度。0 为无。", "How much more of the sky's red glow the water reflects with the sun low. 0 is none."),
 		type = "slider",
 		cvar = "comfyWaterSunset",
 		dependency = { "comfyWater", "1" },
@@ -739,7 +849,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] zoneSaturation (2026-10-14; the sky's colour since 2026-10-16).
 		name = "COMFYATMOSPHERE_WATER_ZONE_SATURATION",
-		desc = "How strong the water's colour is. The water takes the sky's colour for the place and the time of day. 0 is grey, 100 the sky's own colour.",
+		desc = Loc("水色的浓艳程度。水会取该地点、该时段天空的颜色。0 为灰色，100 为天空本身的颜色。", "How strong the water's colour is. The water takes the sky's colour for the place and the time of day. 0 is grey, 100 the sky's own colour."),
 		type = "slider",
 		cvar = "comfyWaterZoneSaturation",
 		dependency = { "comfyWater", "1" },
@@ -751,7 +861,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] brightness.
 		name = "COMFYATMOSPHERE_WATER_BRIGHT",
-		desc = "How light or dark the water is. The glint and the foam keep their brightness.",
+		desc = Loc("水面的明暗。反光和泡沫的亮度不受影响。", "How light or dark the water is. The glint and the foam keep their brightness."),
 		type = "slider",
 		cvar = "comfyWaterBright",
 		dependency = { "comfyWater", "1" },
@@ -763,7 +873,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] clarity.
 		name = "COMFYATMOSPHERE_WATER_CLARITY",
-		desc = "How far you see into the water. 200 is twice as far as 100.",
+		desc = Loc("能看进水里的深度。200 是 100 的两倍。", "How far you see into the water. 200 is twice as far as 100."),
 		type = "slider",
 		cvar = "comfyWaterClarity",
 		dependency = { "comfyWater", "1" },
@@ -775,7 +885,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] reflection.
 		name = "COMFYATMOSPHERE_WATER_REFLECT",
-		desc = "How much of the sky the water shows when you look across it. 0 shows only the water's own colour.",
+		desc = Loc("平视水面时倒映天空的程度。0 只显示水本身的颜色。", "How much of the sky the water shows when you look across it. 0 shows only the water's own colour."),
 		type = "slider",
 		cvar = "comfyWaterReflect",
 		dependency = { "comfyWater", "1" },
@@ -787,7 +897,7 @@ local ENTRIES = {
 	{
 		-- comfyatmos.dll takes it as [water] refraction: 100 is half a yard.
 		name = "COMFYATMOSPHERE_WATER_BEND",
-		desc = "How much the waves bend what you see under the water. 0 is off.",
+		desc = Loc("波浪扭曲水下景象的程度。0 为关闭。", "How much the waves bend what you see under the water. 0 is off."),
 		type = "slider",
 		cvar = "comfyWaterBend",
 		dependency = { "comfyWater", "1" },
@@ -799,7 +909,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] foam.
 		name = "COMFYATMOSPHERE_WATER_FOAM",
-		desc = "How white the foam is: at the shore, on the ripples and in the wake. Lower lets the water show through it. 0 is off.",
+		desc = Loc("泡沫的洁白程度：岸边、涟漪上以及尾迹中。越低越能透出水色。0 为关闭。", "How white the foam is: at the shore, on the ripples and in the wake. Lower lets the water show through it. 0 is off."),
 		type = "slider",
 		cvar = "comfyWaterFoam",
 		dependency = { "comfyWater", "1" },
@@ -811,7 +921,7 @@ local ENTRIES = {
 	{
 		-- [water] foamDrawn (2026-10-05): foam made by comfyatmos.dll, or the game's waterfall texture as before.
 		name = "COMFYATMOSPHERE_WATER_FOAM_DRAWN",
-		desc = "Foam in clean, soft shapes that break up as they age. Off, the game's own foam texture.",
+		desc = Loc("以干净柔和的形状绘制的泡沫，会随时间破碎。关闭后使用游戏自带的泡沫贴图。", "Foam in clean, soft shapes that break up as they age. Off, the game's own foam texture."),
 		type = "checkbutton",
 		cvar = "comfyWaterFoamDrawn",
 		dependency = { "comfyWater", "1" },
@@ -819,7 +929,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard: comfyatmos.dll divides by 10 for [water] foamCell.
 		name = "COMFYATMOSPHERE_WATER_FOAM_SIZE",
-		desc = "How large the shapes of the foam are, in tenths of a yard.",
+		desc = Loc("泡沫形状的大小（十分之一码）。", "How large the shapes of the foam are, in tenths of a yard."),
 		type = "slider",
 		cvar = "comfyWaterFoamSize",
 		dependency = { "comfyWaterFoamDrawn", "1" },
@@ -831,7 +941,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard: comfyatmos.dll divides by 10 for [water] foamLife.
 		name = "COMFYATMOSPHERE_WATER_FOAM_REACH",
-		desc = "How far out from the water's edge the foam lasts, in tenths of a yard.",
+		desc = Loc("泡沫从水岸向外延伸的距离（十分之一码）。", "How far out from the water's edge the foam lasts, in tenths of a yard."),
 		type = "slider",
 		cvar = "comfyWaterFoamReach",
 		dependency = { "comfyWaterFoamDrawn", "1" },
@@ -843,7 +953,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [water] foamEdge.
 		name = "COMFYATMOSPHERE_WATER_FOAM_EDGE",
-		desc = "How broken the foam is at the water's edge. Low makes a solid band of foam along the sand; high leaves it in pieces, as farther out.",
+		desc = Loc("水边泡沫的破碎程度。低值沿岸形成一整条泡沫带；高值则像远处那样碎成小块。", "How broken the foam is at the water's edge. Low makes a solid band of foam along the sand; high leaves it in pieces, as farther out."),
 		type = "slider",
 		cvar = "comfyWaterFoamEdge",
 		dependency = { "comfyWaterFoamDrawn", "1" },
@@ -855,7 +965,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [water] wakeFoam.
 		name = "COMFYATMOSPHERE_WATER_WAKE_FOAM",
-		desc = "The splash of foam at anyone walking or swimming through the water. 0 is none.",
+		desc = Loc("有人涉水或游泳时溅起的泡沫。0 为无。", "The splash of foam at anyone walking or swimming through the water. 0 is none."),
 		type = "slider",
 		cvar = "comfyWaterWakeFoam",
 		dependency = { "comfyWaterFoamDrawn", "1" },
@@ -867,7 +977,7 @@ local ENTRIES = {
 	{
 		-- [water] shipWake: a ship's wake as a body's this many times the size; 0 off.
 		name = "COMFYATMOSPHERE_WATER_SHIP_WAKE",
-		desc = "The wake behind a ship under way, as a swimmer's wake this many times the size. 0 is none.",
+		desc = Loc("行驶中船只身后的尾迹，按游泳者尾迹的倍数计。0 为无。", "The wake behind a ship under way, as a swimmer's wake this many times the size. 0 is none."),
 		type = "slider",
 		cvar = "comfyWaterShipWake",
 		dependency = { "comfyWater", "1" },
@@ -879,7 +989,7 @@ local ENTRIES = {
 	{
 		-- [water] shipWakeForward: yards ahead of the hull's origin, along its way.
 		name = "COMFYATMOSPHERE_WATER_SHIP_FORWARD",
-		desc = "How far forward along the ship the wake starts, in yards.",
+		desc = Loc("尾迹从船体前沿多远开始（码）。", "How far forward along the ship the wake starts, in yards."),
 		type = "slider",
 		cvar = "comfyWaterShipForward",
 		dependency = { "comfyWater", "1" },
@@ -891,7 +1001,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [water] shipWakeDepth.
 		name = "COMFYATMOSPHERE_WATER_SHIP_DEPTH",
-		desc = "How deep the waves of a ship's wake are, against a swimmer's.",
+		desc = Loc("船只尾迹波浪的深度（相对于游泳者）。", "How deep the waves of a ship's wake are, against a swimmer's."),
 		type = "slider",
 		cvar = "comfyWaterShipDepth",
 		dependency = { "comfyWater", "1" },
@@ -903,7 +1013,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [water] lakeSwash.
 		name = "COMFYATMOSPHERE_WATER_LAKE_SWASH",
-		desc = "How much of the sea's swash and shore waves a lake, a pond or a river gets. 0 is none, 100 as much as the sea.",
+		desc = Loc("湖泊、池塘或河流获得多少海面的涌浪与岸浪。0 为无，100 与海面相同。", "How much of the sea's swash and shore waves a lake, a pond or a river gets. 0 is none, 100 as much as the sea."),
 		type = "slider",
 		cvar = "comfyWaterLakeSwash",
 		dependency = { "comfyWater", "1" },
@@ -915,7 +1025,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [water] lakeFoam.
 		name = "COMFYATMOSPHERE_WATER_LAKE_FOAM",
-		desc = "How much of the sea's shore foam a lake, a pond or a river gets. 100 is as much as the sea.",
+		desc = Loc("湖泊、池塘或河流获得多少海面的岸边泡沫。100 与海面相同。", "How much of the sea's shore foam a lake, a pond or a river gets. 100 is as much as the sea."),
 		type = "slider",
 		cvar = "comfyWaterLakeFoam",
 		dependency = { "comfyWater", "1" },
@@ -927,7 +1037,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [water] lakeWaves.
 		name = "COMFYATMOSPHERE_WATER_LAKE_WAVES",
-		desc = "How much of the sea's waves (Wave Height) a lake, a pond or a river gets. 0 lies flat, 100 rises as the sea.",
+		desc = Loc("湖泊、池塘或河流获得多少海面波浪（波浪高度）。0 为平静如镜，100 与海面一样起伏。", "How much of the sea's waves (Wave Height) a lake, a pond or a river gets. 0 lies flat, 100 rises as the sea."),
 		type = "slider",
 		cvar = "comfyWaterLakeWaves",
 		dependency = { "comfyWater", "1" },
@@ -939,14 +1049,14 @@ local ENTRIES = {
 	{
 		-- [lighthouse] enabled: a beacon and turning beams on the lighthouses at night.
 		name = "COMFYATMOSPHERE_LIGHTHOUSES",
-		desc = "A light in each lighthouse at night, with beams turning round.",
+		desc = Loc("夜间每座灯塔都有一盏灯，光束环绕旋转。", "A light in each lighthouse at night, with beams turning round."),
 		type = "checkbutton",
 		cvar = "comfyLighthouses",
 	},
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [lighthouse] beam.
 		name = "COMFYATMOSPHERE_LIGHTHOUSE_BEAM",
-		desc = "How bright the lighthouses' beams are. 0 leaves the light alone.",
+		desc = Loc("灯塔光束的亮度。0 表示不额外添加光束。", "How bright the lighthouses' beams are. 0 leaves the light alone."),
 		type = "slider",
 		cvar = "comfyLighthouseBeam",
 		dependency = { "comfyLighthouses", "1" },
@@ -958,7 +1068,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [lighthouse] beacon.
 		name = "COMFYATMOSPHERE_LH_BEACON",
-		desc = "How bright the light in the lamp room is.",
+		desc = Loc("灯室中灯光的亮度。", "How bright the light in the lamp room is."),
 		type = "slider",
 		cvar = "comfyLighthouseBeacon",
 		dependency = { "comfyLighthouses", "1" },
@@ -970,7 +1080,7 @@ local ENTRIES = {
 	{
 		-- Yards: [lighthouse] beamLength.
 		name = "COMFYATMOSPHERE_LH_LENGTH",
-		desc = "How far the beam reaches, in yards.",
+		desc = Loc("光束的射程（码）。", "How far the beam reaches, in yards."),
 		type = "slider",
 		cvar = "comfyLighthouseLength",
 		dependency = { "comfyLighthouses", "1" },
@@ -982,7 +1092,7 @@ local ENTRIES = {
 	{
 		-- Yards: [lighthouse] reach.
 		name = "COMFYATMOSPHERE_LH_DISTANCE",
-		desc = "How far off a lighthouse's light shows, in yards. It fades out over the last quarter.",
+		desc = Loc("灯塔灯光可见的距离（码）。在最后四分之一处逐渐淡出。", "How far off a lighthouse's light shows, in yards. It fades out over the last quarter."),
 		type = "slider",
 		cvar = "comfyLighthouseDistance",
 		dependency = { "comfyLighthouses", "1" },
@@ -994,7 +1104,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard: comfyatmos.dll divides by 10 for [lighthouse] beamWidth.
 		name = "COMFYATMOSPHERE_LH_WIDTH",
-		desc = "How thick the beam is at the lamp, in tenths of a yard.",
+		desc = Loc("光束在灯处的粗细（十分之一码）。", "How thick the beam is at the lamp, in tenths of a yard."),
 		type = "slider",
 		cvar = "comfyLighthouseWidth",
 		dependency = { "comfyLighthouses", "1" },
@@ -1006,7 +1116,7 @@ local ENTRIES = {
 	{
 		-- Thousandths: comfyatmos.dll divides by 1000 for [lighthouse] beamSpread.
 		name = "COMFYATMOSPHERE_LH_SPREAD",
-		desc = "How much wider the beam gets as it goes out. 0 is a straight beam.",
+		desc = Loc("光束向外扩散变宽的程度。0 为笔直光束。", "How much wider the beam gets as it goes out. 0 is a straight beam."),
 		type = "slider",
 		cvar = "comfyLighthouseSpread",
 		dependency = { "comfyLighthouses", "1" },
@@ -1018,7 +1128,7 @@ local ENTRIES = {
 	{
 		-- Seconds: [lighthouse] beamSpeed.
 		name = "COMFYATMOSPHERE_LH_SPEED",
-		desc = "Seconds the beam takes to go round once.",
+		desc = Loc("光束转一圈所需的秒数。", "Seconds the beam takes to go round once."),
 		type = "slider",
 		cvar = "comfyLighthouseSpeed",
 		dependency = { "comfyLighthouses", "1" },
@@ -1030,7 +1140,7 @@ local ENTRIES = {
 	{
 		-- [lighthouse] beamCount: 2 with this on, else 1.
 		name = "COMFYATMOSPHERE_LH_TWO",
-		desc = "A second beam, opposite the first.",
+		desc = Loc("第二道光束，与第一道相对。", "A second beam, opposite the first."),
 		type = "checkbutton",
 		cvar = "comfyLighthouseTwoBeams",
 		dependency = { "comfyLighthouses", "1" },
@@ -1038,7 +1148,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [lighthouse] glint.
 		name = "COMFYATMOSPHERE_LH_GLINT",
-		desc = "How much light the lighthouse puts on the water: its glitter and the waves its beam lights.",
+		desc = Loc("灯塔投在水面上的光量：闪光以及被光束照亮的波浪。", "How much light the lighthouse puts on the water: its glitter and the waves its beam lights."),
 		type = "slider",
 		cvar = "comfyLighthouseGlint",
 		dependency = { "comfyLighthouses", "1" },
@@ -1050,7 +1160,7 @@ local ENTRIES = {
 	{
 		-- A percentage: [lighthouse] faceStrength.
 		name = "COMFYATMOSPHERE_LH_FACE",
-		desc = "How bright the waves are where the beam crosses the water.",
+		desc = Loc("光束扫过水面处波浪的亮度。", "How bright the waves are where the beam crosses the water."),
 		type = "slider",
 		cvar = "comfyLighthouseFace",
 		dependency = { "comfyLighthouses", "1" },
@@ -1062,7 +1172,7 @@ local ENTRIES = {
 	{
 		-- Thousandths: [lighthouse] faceTilt.
 		name = "COMFYATMOSPHERE_LH_TILT",
-		desc = "How far a wave must tilt toward the lighthouse to catch the beam. Lower lights more of them.",
+		desc = Loc("波浪需朝灯塔倾斜多少才能被光束照到。越低被照亮的波浪越多。", "How far a wave must tilt toward the lighthouse to catch the beam. Lower lights more of them."),
 		type = "slider",
 		cvar = "comfyLighthouseFaceTilt",
 		dependency = { "comfyLighthouses", "1" },
@@ -1074,7 +1184,7 @@ local ENTRIES = {
 	{
 		-- Thousandths: [lighthouse] faceSoft.
 		name = "COMFYATMOSPHERE_LH_SOFT",
-		desc = "How soft the edge is between the waves the beam lights and the dark ones.",
+		desc = Loc("被光束照亮的波浪与暗处波浪之间边缘的柔和度。", "How soft the edge is between the waves the beam lights and the dark ones."),
 		type = "slider",
 		cvar = "comfyLighthouseFaceSoft",
 		dependency = { "comfyLighthouses", "1" },
@@ -1086,7 +1196,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [lighthouse] waterWidth.
 		name = "COMFYATMOSPHERE_LH_WEDGE",
-		desc = "How wide the patch of water the beam lights is, as a share of the beam's own width. Beam Spread widens it too.",
+		desc = Loc("光束照到的水面光带宽度（按光束自身宽度的比例）。光束扩散也会使其变宽。", "How wide the patch of water the beam lights is, as a share of the beam's own width. Beam Spread widens it too."),
 		type = "slider",
 		cvar = "comfyLighthouseWaterWidth",
 		dependency = { "comfyLighthouses", "1" },
@@ -1098,7 +1208,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [water] rain.
 		name = "COMFYATMOSPHERE_WATER_RAIN",
-		desc = "Rings on the water where the rain falls, while it rains. 0 is none.",
+		desc = Loc("下雨时雨点落在水面形成的圆圈。0 为无。", "Rings on the water where the rain falls, while it rains. 0 is none."),
 		type = "slider",
 		cvar = "comfyWaterRain",
 		dependency = { "comfyWater", "1" },
@@ -1110,7 +1220,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [water] objectFoam.
 		name = "COMFYATMOSPHERE_WATER_OBJECT_FOAM",
-		desc = "Foam round anything standing in the water: posts, rocks, piers. 0 is none.",
+		desc = Loc("立在水中的物体（木桩、岩石、码头）周围的泡沫。0 为无。", "Foam round anything standing in the water: posts, rocks, piers. 0 is none."),
 		type = "slider",
 		cvar = "comfyWaterObjectFoam",
 		dependency = { "comfyWaterFoamDrawn", "1" },
@@ -1122,7 +1232,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard: comfyatmos.dll divides by 10 for [water] objectFoamWidth.
 		name = "COMFYATMOSPHERE_WATER_OBJECT_FOAM_WIDTH",
-		desc = "How far out from an object in the water its foam reaches, in tenths of a yard.",
+		desc = Loc("水中物体周围泡沫向外延伸的距离（十分之一码）。", "How far out from an object in the water its foam reaches, in tenths of a yard."),
 		type = "slider",
 		cvar = "comfyWaterObjectFoamWidth",
 		dependency = { "comfyWaterFoamDrawn", "1" },
@@ -1134,7 +1244,7 @@ local ENTRIES = {
 	{
 		-- [water] openFoam: foam on the swell's crests out in deep water.
 		name = "COMFYATMOSPHERE_WATER_OPEN_FOAM",
-		desc = "Foam on the tops of the waves out in deep water.",
+		desc = Loc("深水区浪尖上的泡沫。", "Foam on the tops of the waves out in deep water."),
 		type = "checkbutton",
 		cvar = "comfyWaterOpenFoam",
 		dependency = { "comfyWater", "1" },
@@ -1142,7 +1252,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides by 100 for [water] whitecaps.
 		name = "COMFYATMOSPHERE_WATER_OPEN_FOAM_AMOUNT",
-		desc = "How much foam the waves out in deep water carry.",
+		desc = Loc("深水区波浪携带的泡沫量。", "How much foam the waves out in deep water carry."),
 		type = "slider",
 		cvar = "comfyWaterOpenFoamAmount",
 		dependency = { "comfyWaterOpenFoam", "1" },
@@ -1154,7 +1264,7 @@ local ENTRIES = {
 	{
 		-- comfyatmos.dll takes it as [water] swash, on or off (2026-10-05: a slider whose 5 to 100 changed nothing).
 		name = "COMFYATMOSPHERE_WATER_SWASH",
-		desc = "The water runs up the beach and slides back, with foam on its edge.",
+		desc = Loc("海水冲上沙滩再退回去，边缘带着泡沫。", "The water runs up the beach and slides back, with foam on its edge."),
 		type = "checkbutton",
 		cvar = "comfyWaterSwash",
 		dependency = { "comfyWater", "1" },
@@ -1162,7 +1272,7 @@ local ENTRIES = {
 	{
 		-- Hundredths of a yard: comfyatmos.dll divides it by 100 for [water] swashHeight.
 		name = "COMFYATMOSPHERE_WATER_SWASH_HEIGHT",
-		desc = "How far up the shore the water runs. 30 climbs 0.3 yards, and 1.5 yards up a gentle beach.",
+		desc = Loc("海水冲上沙滩的高度。30 可爬升 0.3 码，在缓坡沙滩上约 1.5 码。", "How far up the shore the water runs. 30 climbs 0.3 yards, and 1.5 yards up a gentle beach."),
 		type = "slider",
 		cvar = "comfyWaterSwashHeight",
 		dependency = { "comfyWaterSwash", "1" },
@@ -1174,7 +1284,7 @@ local ENTRIES = {
 	{
 		-- Yards: comfyatmos.dll takes it as [water] swashLength.
 		name = "COMFYATMOSPHERE_WATER_SWASH_LENGTH",
-		desc = "How many yards along the shore one surge spans. Lower gives more, shorter surges side by side.",
+		desc = Loc("一次涌浪沿岸覆盖的长度（码）。越低则涌浪更多、更短，彼此相邻。", "How many yards along the shore one surge spans. Lower gives more, shorter surges side by side."),
 		type = "slider",
 		cvar = "comfyWaterSwashLength",
 		dependency = { "comfyWaterSwash", "1" },
@@ -1186,7 +1296,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] swashSpeed.
 		name = "COMFYATMOSPHERE_WATER_SWASH_SPEED",
-		desc = "How fast the surges come. 100 is one every 11 seconds.",
+		desc = Loc("涌浪到来的频率。100 为每 11 秒一次。", "How fast the surges come. 100 is one every 11 seconds."),
 		type = "slider",
 		cvar = "comfyWaterSwashSpeed",
 		dependency = { "comfyWaterSwash", "1" },
@@ -1198,7 +1308,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] wetSand (2026-10-07).
 		name = "COMFYATMOSPHERE_WATER_WET_SAND",
-		desc = "How much darker the sand is just above the water, where the waves have wet it. 0 is off.",
+		desc = Loc("紧邻水面上方、被浪打湿的沙地变暗的程度。0 为关闭。", "How much darker the sand is just above the water, where the waves have wet it. 0 is off."),
 		type = "slider",
 		cvar = "comfyWaterWetSand",
 		dependency = { "comfyWater", "1" },
@@ -1210,7 +1320,7 @@ local ENTRIES = {
 	{
 		-- Yards: [water] wetSandReach (2026-10-13). Full to half of it, none at it.
 		name = "COMFYATMOSPHERE_WATER_WET_SAND_DISTANCE",
-		desc = "How far from you the wet sand shows, in yards. It fades out over the second half of this distance.",
+		desc = Loc("湿沙显示的距离（码）。在距离的后半段逐渐淡出。", "How far from you the wet sand shows, in yards. It fades out over the second half of this distance."),
 		type = "slider",
 		cvar = "comfyWaterWetSandDistance",
 		dependency = { "comfyWater", "1" },
@@ -1222,7 +1332,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] edgeLine.
 		name = "COMFYATMOSPHERE_WATER_EDGE",
-		desc = "How bright the thin white line is where the water meets the sand. 0 is off.",
+		desc = Loc("水与沙交界处那条细白线的亮度。0 为关闭。", "How bright the thin white line is where the water meets the sand. 0 is off."),
 		type = "slider",
 		cvar = "comfyWaterEdge",
 		dependency = { "comfyWater", "1" },
@@ -1234,7 +1344,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard: comfyatmos.dll divides it by 10 for [water] edgeWidth.
 		name = "COMFYATMOSPHERE_WATER_EDGE_WIDTH",
-		desc = "How wide that line is, in tenths of a yard along the sand.",
+		desc = Loc("那条线的宽度（沿沙滩计的十分之一码）。", "How wide that line is, in tenths of a yard along the sand."),
 		type = "slider",
 		cvar = "comfyWaterEdgeWidth",
 		dependency = { "comfyWater", "1" },
@@ -1246,7 +1356,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] glint.
 		name = "COMFYATMOSPHERE_WATER_GLINT",
-		desc = "How bright the sun's reflection on the waves is. 0 is off.",
+		desc = Loc("太阳在波浪上反光的亮度。0 为关闭。", "How bright the sun's reflection on the waves is. 0 is off."),
 		type = "slider",
 		cvar = "comfyWaterGlint",
 		dependency = { "comfyWater", "1" },
@@ -1258,7 +1368,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] moonGlint.
 		name = "COMFYATMOSPHERE_WATER_MOON_GLINT",
-		desc = "How bright the two moons' reflections on the waves are at night. 0 is off.",
+		desc = Loc("夜间双月在波浪上反光的亮度。0 为关闭。", "How bright the two moons' reflections on the waves are at night. 0 is off."),
 		type = "slider",
 		cvar = "comfyWaterMoonGlint",
 		dependency = { "comfyWater", "1" },
@@ -1270,7 +1380,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] glintSize.
 		name = "COMFYATMOSPHERE_WATER_GLINT_SIZE",
-		desc = "How wide the sun's and moons' reflections spread. 200 is twice as wide as 100.",
+		desc = Loc("日月反光铺开的宽度。200 是 100 的两倍宽。", "How wide the sun's and moons' reflections spread. 200 is twice as wide as 100."),
 		type = "slider",
 		cvar = "comfyWaterGlintSize",
 		dependency = { "comfyWater", "1" },
@@ -1282,7 +1392,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] wake.
 		name = "COMFYATMOSPHERE_WATER_WAKE",
-		desc = "The wake behind anyone moving through the water. 0 is off.",
+		desc = Loc("在水中移动者身后的尾迹。0 为关闭。", "The wake behind anyone moving through the water. 0 is off."),
 		type = "slider",
 		cvar = "comfyWaterWake",
 		dependency = { "comfyWater", "1" },
@@ -1294,7 +1404,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] rippleDepth.
 		name = "COMFYATMOSPHERE_WATER_RIPPLE_DEPTH",
-		desc = "How deep the rings round anyone standing still in the water look. 100 is as it was; their white line stays the same.",
+		desc = Loc("静立水中者周围圆圈看上去的深度。100 为原样；其白线保持不变。", "How deep the rings round anyone standing still in the water look. 100 is as it was; their white line stays the same."),
 		type = "slider",
 		cvar = "comfyWaterRippleDepth",
 		dependency = { "comfyWater", "1" },
@@ -1306,7 +1416,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] rippleDepthMoving.
 		name = "COMFYATMOSPHERE_WATER_RIPPLE_MOVING",
-		desc = "How deep the rings look that anyone walking or swimming leaves behind. 100 is as it was; their white line stays the same.",
+		desc = Loc("涉水或游泳者身后圆圈看上去的深度。100 为原样；其白线保持不变。", "How deep the rings look that anyone walking or swimming leaves behind. 100 is as it was; their white line stays the same."),
 		type = "slider",
 		cvar = "comfyWaterRippleMoving",
 		dependency = { "comfyWater", "1" },
@@ -1318,7 +1428,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] rippleSpread.
 		name = "COMFYATMOSPHERE_WATER_RIPPLE_SPREAD",
-		desc = "How large the rings round anyone standing still in the water grow. 100 is as it was.",
+		desc = Loc("静立水中者周围圆圈扩散的大小。100 为原样。", "How large the rings round anyone standing still in the water grow. 100 is as it was."),
 		type = "slider",
 		cvar = "comfyWaterRippleSpread",
 		dependency = { "comfyWater", "1" },
@@ -1330,7 +1440,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] rippleSpreadMoving.
 		name = "COMFYATMOSPHERE_WATER_RIPPLE_SPREAD_MOVING",
-		desc = "How large the rings grow that anyone walking or swimming leaves behind. 100 is as it was.",
+		desc = Loc("涉水或游泳者身后圆圈扩散的大小。100 为原样。", "How large the rings grow that anyone walking or swimming leaves behind. 100 is as it was."),
 		type = "slider",
 		cvar = "comfyWaterRippleSpreadMoving",
 		dependency = { "comfyWater", "1" },
@@ -1342,7 +1452,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] jumpRipple.
 		name = "COMFYATMOSPHERE_WATER_JUMP_RIPPLE",
-		desc = "How deep the ring is where anyone lands in the water from a jump or a fall. A harder landing makes a deeper one. 0 is none.",
+		desc = Loc("跳跃或坠落入水处圆圈的深度。落得越重，圆圈越深。0 为无。", "How deep the ring is where anyone lands in the water from a jump or a fall. A harder landing makes a deeper one. 0 is none."),
 		type = "slider",
 		cvar = "comfyWaterJumpRipple",
 		dependency = { "comfyWater", "1" },
@@ -1354,7 +1464,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] cover.
 		name = "COMFYATMOSPHERE_WATER_COVER",
-		desc = "How much the water hides a character standing in it. 0 shows the legs as clear as the sand beside them.",
+		desc = Loc("水面遮挡站立其中角色的程度。0 时腿部与旁边的沙地一样清晰。", "How much the water hides a character standing in it. 0 shows the legs as clear as the sand beside them."),
 		type = "slider",
 		cvar = "comfyWaterCover",
 		dependency = { "comfyWater", "1" },
@@ -1366,7 +1476,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard: comfyatmos.dll divides it by 10 for [water] waveHeight.
 		name = "COMFYATMOSPHERE_WAVE_HEIGHT",
-		desc = "How tall the waves rise out on deep water, in tenths of a yard. They calm toward the shore. 0 is flat water.",
+		desc = Loc("深水区浪高（十分之一码）。越靠近岸边越平缓。0 为平静水面。", "How tall the waves rise out on deep water, in tenths of a yard. They calm toward the shore. 0 is flat water."),
 		type = "slider",
 		cvar = "comfyWaveHeight",
 		dependency = { "comfyWater", "1" },
@@ -1378,7 +1488,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [water] waveScale.
 		name = "COMFYATMOSPHERE_WAVE_SIZE",
-		desc = "How long the waves are, in percent. 200 is twice as long as 100.",
+		desc = Loc("波浪的波长（百分比）。200 是 100 的两倍长。", "How long the waves are, in percent. 200 is twice as long as 100."),
 		type = "slider",
 		cvar = "comfyWaveSize",
 		dependency = { "comfyWater", "1" },
@@ -1390,7 +1500,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [sunshadows] sunlight.
 		name = "COMFYATMOSPHERE_SUNLIGHT",
-		desc = "Makes what the sun reaches brighter, by up to this many percent. 0 leaves it as the game draws it.",
+		desc = Loc("让阳光照到之处更亮，最多可提高此百分比。0 表示保持游戏原本的绘制。", "Makes what the sun reaches brighter, by up to this many percent. 0 leaves it as the game draws it."),
 		type = "slider",
 		cvar = "comfySunlight",
 		dependency = { "comfyVolume", "1" },
@@ -1402,7 +1512,7 @@ local ENTRIES = {
 	{
 		-- Percent: comfyatmos.dll divides by 100 for [sunshadows] shadeTint.
 		name = "COMFYATMOSPHERE_SHADE_TINT",
-		desc = "Shade takes the sky's cool blue instead of only going darker.",
+		desc = Loc("阴影会带上天空的清冷蓝色，而不只是变暗。", "Shade takes the sky's cool blue instead of only going darker."),
 		type = "slider",
 		cvar = "comfyShadeTint",
 		dependency = { "comfySunShadows", "1" },
@@ -1414,7 +1524,7 @@ local ENTRIES = {
 	{
 		-- Percent: comfyatmos.dll divides by 100 for [sunshadows] sunTint.
 		name = "COMFYATMOSPHERE_SUN_TINT",
-		desc = "Sunlit ground takes a warm colour.",
+		desc = Loc("被阳光照到的地面带上暖色调。", "Sunlit ground takes a warm colour."),
 		type = "slider",
 		cvar = "comfySunTint",
 		dependency = { "comfySunShadows", "1" },
@@ -1427,7 +1537,7 @@ local ENTRIES = {
 		-- Three positions: 1024, 2048 and 4096 texels a side. The sun shadows use the volumetric light's
 		-- shadow map, so they need it on.
 		name = "COMFYATMOSPHERE_SHADOW_RESOLUTION",
-		desc = "Higher gives sharper shadows and costs more frame rate. The shadows need Volumetric Light on.",
+		desc = Loc("越高阴影越锐利，但更耗帧率。阴影需要开启体积光。", "Higher gives sharper shadows and costs more frame rate. The shadows need Volumetric Light on."),
 		type = "slider",
 		cvar = "comfyShadowResolution",
 		dependency = { "comfyVolume", "1" },
@@ -1437,7 +1547,7 @@ local ENTRIES = {
 	},
 	{
 		name = "COMFYATMOSPHERE_SHADOW_SOFTNESS",
-		desc = "How soft the edges of shadows are. 0 gives sharp edges.",
+		desc = Loc("阴影边缘的柔和度。0 为锐利边缘。", "How soft the edges of shadows are. 0 gives sharp edges."),
 		type = "slider",
 		cvar = "comfyShadowSoftness",
 		dependency = { "comfyVolume", "1" },
@@ -1448,7 +1558,7 @@ local ENTRIES = {
 	},
 	{
 		name = "COMFYATMOSPHERE_SHADOW_EVERY",
-		desc = "The shadow map is drawn again every this many frames. 1 is every frame. Higher costs less frame rate, and the shadows of moving things lag further behind.",
+		desc = Loc("阴影贴图每隔这么多帧重绘一次。1 为每帧重绘。越高越省帧率，但移动物体的阴影延迟越明显。", "The shadow map is drawn again every this many frames. 1 is every frame. Higher costs less frame rate, and the shadows of moving things lag further behind."),
 		type = "slider",
 		cvar = "comfyShadowEvery",
 		dependency = { "comfyVolume", "1" },
@@ -1460,7 +1570,7 @@ local ENTRIES = {
 	{
 		-- Yards, [shadow] nearRange: the sharpest of the three shadow maps reaches this far either side of you.
 		name = "COMFYATMOSPHERE_SHADOW_NEAR",
-		desc = "How far around you, in yards, shadows have the sharpest edges. Higher reaches further, and the edges near you are coarser.",
+		desc = Loc("你周围多大范围（码）内的阴影最锐利。越高覆盖越远，但近处边缘会更粗糙。", "How far around you, in yards, shadows have the sharpest edges. Higher reaches further, and the edges near you are coarser."),
 		type = "slider",
 		cvar = "comfyShadowNear",
 		dependency = { "comfyVolume", "1" },
@@ -1471,13 +1581,13 @@ local ENTRIES = {
 	},
 	{
 		name = "COMFYATMOSPHERE_RAYS",
-		desc = "Rays of light from the sun, through gaps in the trees and clouds.",
+		desc = Loc("从树木和云隙间透下的太阳光束。", "Rays of light from the sun, through gaps in the trees and clouds."),
 		type = "checkbutton",
 		cvar = "comfyRays",
 	},
 	{
 		name = "COMFYATMOSPHERE_RAYS_STRENGTH",
-		desc = "How bright the rays are.",
+		desc = Loc("光束的亮度。", "How bright the rays are."),
 		type = "slider",
 		cvar = "comfyRaysStrength",
 		dependency = { "comfyRays", "1" },
@@ -1488,7 +1598,7 @@ local ENTRIES = {
 	},
 	{
 		name = "COMFYATMOSPHERE_RAYS_SOFTEN",
-		desc = "Higher blurs the light the rays come from, so they hold still behind leaves. Lower gives sharper rays.",
+		desc = Loc("越高，光束来源的光越模糊，使树叶后的光束更稳定。越低光束越锐利。", "Higher blurs the light the rays come from, so they hold still behind leaves. Lower gives sharper rays."),
 		type = "slider",
 		cvar = "comfyRaysSoften",
 		dependency = { "comfyRays", "1" },
@@ -1500,7 +1610,7 @@ local ENTRIES = {
 	{
 		-- A percentage: comfyatmos.dll divides it by 100 for [rays] smooth.
 		name = "COMFYATMOSPHERE_RAYS_SMOOTH",
-		desc = "Higher keeps more of the last frame, so the rays change more gently as you move. Too high leaves a trail when you turn quickly.",
+		desc = Loc("越高保留越多上一帧，移动时光束变化越平缓。过高时快速转身会留下拖影。", "Higher keeps more of the last frame, so the rays change more gently as you move. Too high leaves a trail when you turn quickly."),
 		type = "slider",
 		cvar = "comfyRaysSmooth",
 		dependency = { "comfyRays", "1" },
@@ -1512,7 +1622,7 @@ local ENTRIES = {
 	{
 		-- No dependency: it scales both the rays and the light.
 		name = "COMFYATMOSPHERE_NIGHT_STRENGTH",
-		desc = "Sun rays and volumetric light at night. 100 is as strong as by day. 0 is off.",
+		desc = Loc("夜间的阳光光束与体积光。100 与白天一样强。0 为关闭。", "Sun rays and volumetric light at night. 100 is as strong as by day. 0 is off."),
 		type = "slider",
 		cvar = "comfyNightStrength",
 		minval = 0,
@@ -1524,7 +1634,7 @@ local ENTRIES = {
 		-- Percent: comfyatmos.dll divides by 100 for [night] darkness. It is drawn with the lamps, from the
 		-- volumetric light's depth.
 		name = "COMFYATMOSPHERE_NIGHT_DARKNESS",
-		desc = "How much darker the world is at night. Lamps still light the ground near them. Not inside buildings. Needs Volumetric Light on.",
+		desc = Loc("夜间世界变暗的程度。灯光仍会照亮附近地面。建筑内不生效。需要开启体积光。", "How much darker the world is at night. Lamps still light the ground near them. Not inside buildings. Needs Volumetric Light on."),
 		type = "slider",
 		cvar = "comfyNightDarkness",
 		dependency = { "comfyVolume", "1" },
@@ -1534,9 +1644,22 @@ local ENTRIES = {
 		numberLabels = 1,
 	},
 	{
+		-- Percent: [night] keepSpells. Recognized spell effects go to their own layer and are added over the
+		-- night-darkened world. 100 = daytime brightness at night, 0 = old behaviour.
+		name = "COMFYATMOSPHERE_SPELL_BRIGHTNESS",
+		desc = Loc("夜晚释放技能时，技能特效保留多少白天的亮度。100 为与白天一样亮，0 为随夜色一起变暗。需要开启体积光和夜间黑暗度。", "How much of a spell's daylight brightness its effect keeps at night. 100 is as bright as by day, 0 fades with the night. Needs Volumetric Light and Night Darkness on."),
+		type = "slider",
+		cvar = "comfyNightKeepSpells",
+		dependency = { "comfyVolume", "1" },
+		minval = 0,
+		maxval = 100,
+		step = 5,
+		numberLabels = 1,
+	},
+	{
 		-- Percent: comfyatmos.dll divides by 100 for [night] rain.
 		name = "COMFYATMOSPHERE_RAIN_DARKNESS",
-		desc = "How much darker again the night is while it rains, the sky too. The game's rain makes the night a lighter grey.",
+		desc = Loc("下雨时夜晚再变暗的程度，天空也一样。游戏原本的雨会让夜晚变成较浅的灰色。", "How much darker again the night is while it rains, the sky too. The game's rain makes the night a lighter grey."),
 		type = "slider",
 		cvar = "comfyRainDarkness",
 		dependency = { "comfyVolume", "1" },
@@ -1548,7 +1671,7 @@ local ENTRIES = {
 	{
 		-- Percent: [night] tint, toward [night] moonColor.
 		name = "COMFYATMOSPHERE_MOONLIGHT",
-		desc = "How blue the night is, as moonlight. 0 only darkens.",
+		desc = Loc("夜晚偏蓝的月光感。0 表示只是变暗。", "How blue the night is, as moonlight. 0 only darkens."),
 		type = "slider",
 		cvar = "comfyMoonlight",
 		dependency = { "comfyVolume", "1" },
@@ -1560,14 +1683,14 @@ local ENTRIES = {
 	{
 		-- [colour] enabled: off, the saturation pass does not run at all.
 		name = "COMFYATMOSPHERE_COLOR",
-		desc = "Day and night saturation. Off costs nothing.",
+		desc = Loc("白天与夜晚的饱和度。关闭后不消耗性能。", "Day and night saturation. Off costs nothing."),
 		type = "checkbutton",
 		cvar = "comfyColor",
 	},
 	{
 		-- Percent: [colour] day. The change to Night Saturation follows the game clock, as Night Darkness.
 		name = "COMFYATMOSPHERE_DAY_SATURATION",
-		desc = "How strong the colours are by day. 100 is the game's own. 0 is grey.",
+		desc = Loc("白天色彩的浓艳程度。100 为游戏原样。0 为灰色。", "How strong the colours are by day. 100 is the game's own. 0 is grey."),
 		type = "slider",
 		cvar = "comfyDaySaturation",
 		dependency = { "comfyColor", "1" },
@@ -1579,7 +1702,7 @@ local ENTRIES = {
 	{
 		-- Percent: [colour] night.
 		name = "COMFYATMOSPHERE_NIGHT_SATURATION",
-		desc = "How strong the colours are at night. 100 is the game's own. 0 is grey. The change from day is slow, from dusk to full night.",
+		desc = Loc("夜晚色彩的浓艳程度。100 为游戏原样。0 为灰色。从白天到深夜的变化是渐进的。", "How strong the colours are at night. 100 is the game's own. 0 is grey. The change from day is slow, from dusk to full night."),
 		type = "slider",
 		cvar = "comfyNightSaturation",
 		dependency = { "comfyColor", "1" },
@@ -1591,7 +1714,7 @@ local ENTRIES = {
 	{
 		-- Percent: [colour] gameGlow (gameglow.cpp). Not under Color Effects: it scales the game's own pass.
 		name = "COMFYATMOSPHERE_GAME_GLOW",
-		desc = "How strong the game's Full Screen Glow is. 100 is the game's own. 0 is none. Needs Full Screen Glow on.",
+		desc = Loc("游戏自带“全屏泛光”的强度。100 为游戏原样。0 为无。需要开启全屏泛光。", "How strong the game's Full Screen Glow is. 100 is the game's own. 0 is none. Needs Full Screen Glow on."),
 		type = "slider",
 		cvar = "comfyGameGlow",
 		minval = 0,
@@ -1601,14 +1724,14 @@ local ENTRIES = {
 	},
 	{
 		name = "COMFYATMOSPHERE_CLOUDS",
-		desc = "Soft clouds that drift with the wind. Now and then one takes a shape. Every player in one place sees the same sky.",
+		desc = Loc("随风飘动的柔和云朵。偶尔会有云朵变成某种形状。同一地点的所有玩家看到相同的天空。", "Soft clouds that drift with the wind. Now and then one takes a shape. Every player in one place sees the same sky."),
 		type = "checkbutton",
 		cvar = "comfyClouds",
 	},
 	{
 		-- Percent: comfyatmos.dll divides it by 100 for [clouds] cover.
 		name = "COMFYATMOSPHERE_CLOUD_COVER",
-		desc = "How much of the sky the clouds cover, in percent. Rain brings more.",
+		desc = Loc("云朵遮盖天空的比例（百分比）。下雨时会更多。", "How much of the sky the clouds cover, in percent. Rain brings more."),
 		type = "slider",
 		cvar = "comfyCloudCover",
 		dependency = { "comfyClouds", "1" },
@@ -1620,7 +1743,7 @@ local ENTRIES = {
 	{
 		-- Percent: [clouds] softness.
 		name = "COMFYATMOSPHERE_CLOUD_SOFTNESS",
-		desc = "How soft the clouds' edges are, in percent.",
+		desc = Loc("云朵边缘的柔和程度（百分比）。", "How soft the clouds' edges are, in percent."),
 		type = "slider",
 		cvar = "comfyCloudSoftness",
 		dependency = { "comfyClouds", "1" },
@@ -1632,7 +1755,7 @@ local ENTRIES = {
 	{
 		-- [clouds] puffiness, as a percentage.
 		name = "COMFYATMOSPHERE_CLOUD_PUFFINESS",
-		desc = "How much the clouds are round, puffy cumulus, in percent. 0 gives smooth sheets and streaks.",
+		desc = Loc("云朵呈圆润蓬松积云状的程度（百分比）。0 为平滑的云层与条纹。", "How much the clouds are round, puffy cumulus, in percent. 0 gives smooth sheets and streaks."),
 		type = "slider",
 		cvar = "comfyCloudPuffiness",
 		dependency = { "comfyClouds", "1" },
@@ -1644,7 +1767,7 @@ local ENTRIES = {
 	{
 		-- [clouds] scale, yards.
 		name = "COMFYATMOSPHERE_CLOUD_SCALE",
-		desc = "How big the clouds are, in yards across their largest billows. Bigger makes fewer, larger clouds. While the slider moves, the clouds jump.",
+		desc = Loc("云朵的大小，以最大云团的跨度（码）计。越大则云越少、越大。拖动滑块时云会跳变。", "How big the clouds are, in yards across their largest billows. Bigger makes fewer, larger clouds. While the slider moves, the clouds jump."),
 		type = "slider",
 		cvar = "comfyCloudScale",
 		dependency = { "comfyClouds", "1" },
@@ -1656,7 +1779,7 @@ local ENTRIES = {
 	{
 		-- [clouds] layerSoftness, as a percentage.
 		name = "COMFYATMOSPHERE_CLOUD_LAYER_SOFTNESS",
-		desc = "How much of the clouds' fine detail is smoothed away, in percent. More gives big soft masses with fewer small bits; 0 is fine and broken.",
+		desc = Loc("云朵细节被抹平的比例（百分比）。越高越成大片柔和的云团、碎块更少；0 则细碎繁复。", "How much of the clouds' fine detail is smoothed away, in percent. More gives big soft masses with fewer small bits; 0 is fine and broken."),
 		type = "slider",
 		cvar = "comfyCloudLayerSoftness",
 		dependency = { "comfyClouds", "1" },
@@ -1668,7 +1791,7 @@ local ENTRIES = {
 	{
 		-- [clouds] reshape, as a percentage.
 		name = "COMFYATMOSPHERE_CLOUD_RESHAPE",
-		desc = "How much the clouds change shape and thin out as they drift, in percent. 0 keeps their shape as they move.",
+		desc = Loc("云朵在飘动中变形和变薄的程度（百分比）。0 表示移动时保持原形状。", "How much the clouds change shape and thin out as they drift, in percent. 0 keeps their shape as they move."),
 		type = "slider",
 		cvar = "comfyCloudReshape",
 		dependency = { "comfyClouds", "1" },
@@ -1680,7 +1803,7 @@ local ENTRIES = {
 	{
 		-- [clouds] windSpeed, yards a second. Every player at one place must have the same to see the same sky.
 		name = "COMFYATMOSPHERE_CLOUD_SPEED",
-		desc = "How fast the clouds drift with the wind, in yards a second. While the slider moves, the clouds jump.",
+		desc = Loc("云朵随风飘动的速度（码/秒）。拖动滑块时云会跳变。", "How fast the clouds drift with the wind, in yards a second. While the slider moves, the clouds jump."),
 		type = "slider",
 		cvar = "comfyCloudSpeed",
 		dependency = { "comfyClouds", "1" },
@@ -1692,7 +1815,7 @@ local ENTRIES = {
 	{
 		-- [clouds] transitionTime, seconds.
 		name = "COMFYATMOSPHERE_CLOUD_TRANSITION",
-		desc = "How many seconds the clouds take to change between clear and rain, both ways. After twice this time the change is nearly done.",
+		desc = Loc("云朵在晴天与雨天之间过渡所需的秒数，双向均适用。经过两倍此时间后变化基本完成。", "How many seconds the clouds take to change between clear and rain, both ways. After twice this time the change is nearly done."),
 		type = "slider",
 		cvar = "comfyCloudTransition",
 		dependency = { "comfyClouds", "1" },
@@ -1704,7 +1827,7 @@ local ENTRIES = {
 	{
 		-- [clouds] shapesOn: the shaped clouds at all; the sliders under it are theirs.
 		name = "COMFYATMOSPHERE_CLOUD_SHAPES_ON",
-		desc = "Now and then a cloud takes a shape: a kodo, a whale, a crab. It comes in over the horizon on the wind.",
+		desc = Loc("偶尔会有云朵变成某种形状：科多兽、鲸鱼、螃蟹。它会随风从天边飘来。", "Now and then a cloud takes a shape: a kodo, a whale, a crab. It comes in over the horizon on the wind."),
 		type = "checkbutton",
 		cvar = "comfyCloudShapesOn",
 		dependency = { "comfyClouds", "1" },
@@ -1712,7 +1835,7 @@ local ENTRIES = {
 	{
 		-- [clouds] shapes: the percent chance for each patch of sky in each few minutes.
 		name = "COMFYATMOSPHERE_CLOUD_SHAPES",
-		desc = "How often a cloud takes a shape: a turtle, a kodo, a fish. 0 never.",
+		desc = Loc("云朵变形的频率：乌龟、科多兽、鱼。0 为从不。", "How often a cloud takes a shape: a turtle, a kodo, a fish. 0 never."),
 		type = "slider",
 		cvar = "comfyCloudShapes",
 		dependency = { "comfyCloudShapesOn", "1" },
@@ -1724,7 +1847,7 @@ local ENTRIES = {
 	{
 		-- [clouds] shapeSize, shown as the whole width in yards (the setting is half of it).
 		name = "COMFYATMOSPHERE_CLOUD_SHAPE_SIZE",
-		desc = "How big a shaped cloud is, in yards across. Bigger shapes also come further apart.",
+		desc = Loc("造型云的跨度大小（码）。造型越大，出现得越稀疏。", "How big a shaped cloud is, in yards across. Bigger shapes also come further apart."),
 		type = "slider",
 		cvar = "comfyCloudShapeSize",
 		dependency = { "comfyCloudShapesOn", "1" },
@@ -1736,7 +1859,7 @@ local ENTRIES = {
 	{
 		-- Percent: [clouds] erode.
 		name = "COMFYATMOSPHERE_CLOUD_BILLOWS",
-		desc = "How much the billows change a shaped cloud's outline, in percent. More makes a shape harder to see.",
+		desc = Loc("云团起伏改变造型云轮廓的程度（百分比）。越高越难看出形状。", "How much the billows change a shaped cloud's outline, in percent. More makes a shape harder to see."),
 		type = "slider",
 		cvar = "comfyCloudShapeBillows",
 		dependency = { "comfyCloudShapesOn", "1" },
@@ -1748,7 +1871,7 @@ local ENTRIES = {
 	{
 		-- Percent: [clouds] clearing.
 		name = "COMFYATMOSPHERE_CLOUD_CLEARING",
-		desc = "How much the clouds are cleared round a shaped cloud, in percent, so it stands on its own. The gap follows the shape's outline, with a fluffy rim.",
+		desc = Loc("造型云周围云朵被清空的程度（百分比），使其独立显现。空隙沿造型轮廓分布，边缘蓬松。", "How much the clouds are cleared round a shaped cloud, in percent, so it stands on its own. The gap follows the shape's outline, with a fluffy rim."),
 		type = "slider",
 		cvar = "comfyCloudClearing",
 		dependency = { "comfyCloudShapesOn", "1" },
@@ -1760,7 +1883,7 @@ local ENTRIES = {
 	{
 		-- [clouds] cutoutWidth, as a percentage.
 		name = "COMFYATMOSPHERE_CLOUD_CUTOUT_WIDTH",
-		desc = "How far the clear gap round a shaped cloud reaches out from its outline, in percent. 0 hugs the edge.",
+		desc = Loc("造型云周围空隙自其轮廓向外延伸的宽度（百分比）。0 紧贴轮廓。", "How far the clear gap round a shaped cloud reaches out from its outline, in percent. 0 hugs the edge."),
 		type = "slider",
 		cvar = "comfyCloudCutoutWidth",
 		dependency = { "comfyCloudShapesOn", "1" },
@@ -1771,14 +1894,14 @@ local ENTRIES = {
 	},
 	{
 		name = "COMFYATMOSPHERE_GRASS",
-		desc = "The grass sways in the wind and leans away from your character. Rocks, pebbles, shells and bones stay still.",
+		desc = Loc("草随风摇摆，并朝远离你角色的方向倾斜。石块、卵石、贝壳和骨头保持静止。", "The grass sways in the wind and leans away from your character. Rocks, pebbles, shells and bones stay still."),
 		type = "checkbutton",
 		cvar = "comfyGrass",
 	},
 	{
 		-- Percent: comfyatmos.dll divides it by 100 for [grass] scale. The parting does not follow it.
 		name = "COMFYATMOSPHERE_GRASS_WIND",
-		desc = "How strongly the wind sways the grass, in percent. 0 is still.",
+		desc = Loc("风摇动草的强度（百分比）。0 为静止。", "How strongly the wind sways the grass, in percent. 0 is still."),
 		type = "slider",
 		cvar = "comfyGrassWind",
 		dependency = { "comfyGrass", "1" },
@@ -1790,7 +1913,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard a second: [grass] speed.
 		name = "COMFYATMOSPHERE_GRASS_SPEED",
-		desc = "How fast the waves run through the grass, in tenths of a yard a second.",
+		desc = Loc("草浪推进的速度（十分之一码/秒）。", "How fast the waves run through the grass, in tenths of a yard a second."),
 		type = "slider",
 		cvar = "comfyGrassSpeed",
 		dependency = { "comfyGrass", "1" },
@@ -1802,7 +1925,7 @@ local ENTRIES = {
 	{
 		-- Yards: [grass] wavelength.
 		name = "COMFYATMOSPHERE_GRASS_WAVE",
-		desc = "Yards from one wave to the next. Small values sway small patches; large values make wide waves.",
+		desc = Loc("相邻两道草浪之间的距离（码）。小值摆动小块草地；大值形成宽阔的草浪。", "Yards from one wave to the next. Small values sway small patches; large values make wide waves."),
 		type = "slider",
 		cvar = "comfyGrassWaveLength",
 		dependency = { "comfyGrass", "1" },
@@ -1814,7 +1937,7 @@ local ENTRIES = {
 	{
 		-- Degrees: [grass] directionDeg.
 		name = "COMFYATMOSPHERE_GRASS_WIND_DIR",
-		desc = "Where the wind blows the grass, in degrees.",
+		desc = Loc("风吹动草的方向（度）。", "Where the wind blows the grass, in degrees."),
 		type = "slider",
 		cvar = "comfyGrassWindDir",
 		dependency = { "comfyGrass", "1" },
@@ -1826,7 +1949,7 @@ local ENTRIES = {
 	{
 		-- Percent of the first wave: [grass] lean.
 		name = "COMFYATMOSPHERE_GRASS_LEAN",
-		desc = "How far the grass leans down the wind all the time, in percent of its sway.",
+		desc = Loc("草始终顺风倾斜的程度（按摆动幅度的百分比）。", "How far the grass leans down the wind all the time, in percent of its sway."),
 		type = "slider",
 		cvar = "comfyGrassLean",
 		dependency = { "comfyGrass", "1" },
@@ -1838,7 +1961,7 @@ local ENTRIES = {
 	{
 		-- Percent: [grass] forceCenter.
 		name = "COMFYATMOSPHERE_GRASS_PARTING",
-		desc = "How far the grass leans away from your character, in percent. 0 is none.",
+		desc = Loc("草朝远离你角色的方向倾斜的程度（百分比）。0 为无。", "How far the grass leans away from your character, in percent. 0 is none."),
 		type = "slider",
 		cvar = "comfyGrassParting",
 		dependency = { "comfyGrass", "1" },
@@ -1850,7 +1973,7 @@ local ENTRIES = {
 	{
 		-- Tenths of a yard: [grass] radius.
 		name = "COMFYATMOSPHERE_GRASS_RADIUS",
-		desc = "How far round your character the grass parts, in tenths of a yard.",
+		desc = Loc("角色周围草丛分开的半径（十分之一码）。", "How far round your character the grass parts, in tenths of a yard."),
 		type = "slider",
 		cvar = "comfyGrassPartingRadius",
 		dependency = { "comfyGrass", "1" },
@@ -1864,7 +1987,7 @@ local ENTRIES = {
 		-- ComfyGrass addon put it under World Appearance until 2026-10-06. The client plants
 		-- min(frillDensity * 64, 8192) models, so above 128 nothing changes.
 		name = "COMFYATMOSPHERE_FOLIAGE_DENSITY",
-		desc = "How much grass and ground clutter the world plants. Costs frame rate, not memory.",
+		desc = Loc("世界生成多少草和地面杂物。消耗帧率，不占内存。", "How much grass and ground clutter the world plants. Costs frame rate, not memory."),
 		type = "slider",
 		cvar = "frillDensity",
 		minval = 8,
@@ -1876,45 +1999,45 @@ local ENTRIES = {
 		-- The panel cannot draw a dropdown, so each number is one view, named here and in comfyatmos.log.
 		-- The list is kDebugViews in comfyatmos's cvars.cpp: keep the two in the same order.
 		name = "COMFYATMOSPHERE_DEBUG_VIEW",
-		desc = "For finding faults. Shows one stage of an effect instead of the game:\n"
-			.. "0 off\n"
-			.. "1 volumetric light: the glow alone\n"
-			.. "2 volumetric light: share of each line in sun\n"
-			.. "3 volumetric light: the shadow map\n"
-			.. "4 volumetric light: the depth it reads\n"
-			.. "5 sun shadows: the shade alone\n"
-			.. "6 lamps: the glow alone\n"
-			.. "7 lamps: the distance read\n"
-			.. "8 lamps: the light on surfaces alone\n"
-			.. "9 sun rays: the mask\n"
-			.. "10 sun rays: the rays alone\n"
-			.. "11 sun rays: the sky kept before the clouds\n"
-			.. "12 fog: how much gets through (white = clear)\n"
-			.. "13 fog: the sky's light on it alone\n"
-			.. "14 fog: where mist collects (low ground, water)\n"
-			.. "15 sun shadows: the bodies it finds\n"
-			.. "16 water: as drawn, over what lies under it: magenta the far slice, orange untextured draws, cyan terrain past 80 yards\n"
-			.. "17 water: the foam alone\n"
-			.. "18 water: the wet sand alone\n"
-			.. "19 water: what lies under it (red: the far terrain, blue: only sky behind)\n"
-			.. "20 water: ripples (red, green) and the wake (blue)\n"
-			.. "21 water: the game's own water drawn (red), other liquid (magenta), ours off\n"
-			.. "22 water: the height over the water, in contours every 0.1 yards (green above, red below, blue the dry cells)\n"
-			.. "23 water: the slope the swash uses (dark to bright up to 0.3, a line every 0.05)\n"
-			.. "24 sun shadows: where the shade comes from (red solid, green leaves, blue hills)\n"
-			.. "25 sun shadows: shade taken off behind a hill (red solid, green leaves, blue where the check runs)\n"
-			.. "26 sun shadows: the hill check's depths (red the solid caster before the hill, green behind it, blue the point behind the hill)\n"
-			.. "27 water: the drawn foam (white) over its age (red), the open water's foam (blue)\n"
-			.. "28 sun shadows: the water it finds (blue: the water's depth over a bed, grey: none, so the shade falls on what the depth shows)\n"
-			.. "29 water: the depth under it (0 to 256 yards, blue to red, a line at 1, 2, 4, 8 ... 256; hatched: the map's depth)\n"
-			.. "30 grass: the bend (black still, white the tips; blue where it comes from the texture)\n"
-			.. "31 clouds: the shapes (red), the layer (blue)\n"
-			.. "32 water: each foam by its source (red the shore, green round objects, blue the wake, yellow open water, white the lip and the ripples)\n"
-			.. "33 water: the game's rain splashes left out; its other particles red under the water, green above\n"
-			.. "34 sun: dots where the effects take it: yellow the light, red the shadows' sun, blue the other moon, white the sky's own sprites\n"
-			.. "35 water: what draws each pixel (grey our water, yellow the shore, red the bed bare under water, cyan foam, green glint, white not a number; dots in their own colour: none of ours)\n"
-			.. "36 water: the waves (red the slope, full at 0.2; green the swell's height, half where flat, a yard up full; blue the whitecaps)\n"
-			.. "37 water: the mix (red the reflection's share x5, green what gets through to the bed, blue the path under the surface, full at 10 yards)",
+		desc = Loc("用于排错。显示效果的某一个阶段，而不是游戏画面：\n", "For finding faults. Shows one stage of an effect instead of the game:\n")
+			.. Loc("0 关闭\n", "0 off\n")
+			.. Loc("1 体积光：仅光晕\n", "1 volumetric light: the glow alone\n")
+			.. Loc("2 体积光：每条光线处于阳光中的比例\n", "2 volumetric light: share of each line in sun\n")
+			.. Loc("3 体积光：阴影贴图\n", "3 volumetric light: the shadow map\n")
+			.. Loc("4 体积光：所读取的深度\n", "4 volumetric light: the depth it reads\n")
+			.. Loc("5 太阳阴影：仅暗部\n", "5 sun shadows: the shade alone\n")
+			.. Loc("6 灯光：仅光晕\n", "6 lamps: the glow alone\n")
+			.. Loc("7 灯光：读取的距离\n", "7 lamps: the distance read\n")
+			.. Loc("8 灯光：仅照射在表面上的光\n", "8 lamps: the light on surfaces alone\n")
+			.. Loc("9 阳光光束：遮罩\n", "9 sun rays: the mask\n")
+			.. Loc("10 阳光光束：仅光束\n", "10 sun rays: the rays alone\n")
+			.. Loc("11 阳光光束：云之前的天空\n", "11 sun rays: the sky kept before the clouds\n")
+			.. Loc("12 雾：透过率（白色＝清澈）\n", "12 fog: how much gets through (white = clear)\n")
+			.. Loc("13 雾：仅天空对它的照明\n", "13 fog: the sky's light on it alone\n")
+			.. Loc("14 雾：薄雾聚集处（低地、水面）\n", "14 fog: where mist collects (low ground, water)\n")
+			.. Loc("15 太阳阴影：找到的物体\n", "15 sun shadows: the bodies it finds\n")
+			.. Loc("16 水面：按绘制结果叠加在下方内容上：洋红为远端切片，橙色为无贴图绘制，青色为 80 码外的地形\n", "16 water: as drawn, over what lies under it: magenta the far slice, orange untextured draws, cyan terrain past 80 yards\n")
+			.. Loc("17 水面：仅泡沫\n", "17 water: the foam alone\n")
+			.. Loc("18 水面：仅湿沙\n", "18 water: the wet sand alone\n")
+			.. Loc("19 水面：下方的内容（红：远处地形，蓝：后面只有天空）\n", "19 water: what lies under it (red: the far terrain, blue: only sky behind)\n")
+			.. Loc("20 水面：涟漪（红、绿）与尾迹（蓝）\n", "20 water: ripples (red, green) and the wake (blue)\n")
+			.. Loc("21 水面：游戏自带水面（红）、其他液体（洋红）、本模组关闭\n", "21 water: the game's own water drawn (red), other liquid (magenta), ours off\n")
+			.. Loc("22 水面：相对水面的高度，每 0.1 码一条等高线（绿为上方，红为下方，蓝为干格）\n", "22 water: the height over the water, in contours every 0.1 yards (green above, red below, blue the dry cells)\n")
+			.. Loc("23 水面：涌浪所用的坡度（暗到亮至 0.3，每 0.05 一条线）\n", "23 water: the slope the swash uses (dark to bright up to 0.3, a line every 0.05)\n")
+			.. Loc("24 太阳阴影：暗部的来源（红为实体，绿为树叶，蓝为山丘）\n", "24 sun shadows: where the shade comes from (red solid, green leaves, blue hills)\n")
+			.. Loc("25 太阳阴影：山丘后去掉的暗部（红为实体，绿为树叶，蓝为检测处）\n", "25 sun shadows: shade taken off behind a hill (red solid, green leaves, blue where the check runs)\n")
+			.. Loc("26 太阳阴影：山丘检测的深度（红为山丘前的实体投射者，绿为山丘之后，蓝为山丘后的点）\n", "26 sun shadows: the hill check's depths (red the solid caster before the hill, green behind it, blue the point behind the hill)\n")
+			.. Loc("27 水面：绘制的泡沫（白）与其存在时间（红），开阔水面泡沫（蓝）\n", "27 water: the drawn foam (white) over its age (red), the open water's foam (blue)\n")
+			.. Loc("28 太阳阴影：找到的水面（蓝：水底之上的水深，灰：无，故阴影落在深度所示之处）\n", "28 sun shadows: the water it finds (blue: the water's depth over a bed, grey: none, so the shade falls on what the depth shows)\n")
+			.. Loc("29 水面：其下方的深度（0 到 256 码，蓝到红，1、2、4、8 … 256 处各一条线；斜线为地图深度）\n", "29 water: the depth under it (0 to 256 yards, blue to red, a line at 1, 2, 4, 8 ... 256; hatched: the map's depth)\n")
+			.. Loc("30 草：弯曲（黑为静止，白为尖端；蓝为来自贴图的部分）\n", "30 grass: the bend (black still, white the tips; blue where it comes from the texture)\n")
+			.. Loc("31 云：造型（红），云层（蓝）\n", "31 clouds: the shapes (red), the layer (blue)\n")
+			.. Loc("32 水面：按来源分类的泡沫（红为岸边，绿为物体周围，蓝为尾迹，黄为开阔水面，白为水缘与涟漪）\n", "32 water: each foam by its source (red the shore, green round objects, blue the wake, yellow open water, white the lip and the ripples)\n")
+			.. Loc("33 水面：略去游戏雨滴溅落；其他粒子水下为红、水上为绿\n", "33 water: the game's rain splashes left out; its other particles red under the water, green above\n")
+			.. Loc("34 太阳：各效果取用的点：黄为光照，红为阴影的太阳，蓝为另一颗月亮，白为天空自身的精灵\n", "34 sun: dots where the effects take it: yellow the light, red the shadows' sun, blue the other moon, white the sky's own sprites\n")
+			.. Loc("35 水面：各像素的绘制来源（灰为本模组的水，黄为岸边，红为水下裸露水底，青为泡沫，绿为反光，白为非数值；同色点表示不属于本模组）\n", "35 water: what draws each pixel (grey our water, yellow the shore, red the bed bare under water, cyan foam, green glint, white not a number; dots in their own colour: none of ours)\n")
+			.. Loc("36 水面：波浪（红为坡度，0.2 时满；绿为涌浪高度，平坦处一半，升高一码为满；蓝为白浪）\n", "36 water: the waves (red the slope, full at 0.2; green the swell's height, half where flat, a yard up full; blue the whitecaps)\n")
+			.. Loc("37 水面：混合（红为倒影占比×5，绿为透到水底的部分，蓝为水下路径，10 码时为满）", "37 water: the mix (red the reflection's share x5, green what gets through to the bed, blue the path under the surface, full at 10 yards)"),
 		type = "slider",
 		cvar = "comfyDebugView",
 		minval = 0,
@@ -1949,7 +2072,9 @@ local function AddControls()
 		if category.name == PIXEL_SHADERS and category.options then
 			local options = {};
 			for _, option in ipairs(ENTRIES) do
-				if HasCVar(option.cvar) then
+				-- Headings ("海水颜色：" ...) are drawn by the Atmosphere window only: the options page builds its
+				-- rows from check buttons and sliders.
+				if option.type ~= "heading" and HasCVar(option.cvar) then
 					table.insert(options, option);
 				end
 			end
@@ -1982,7 +2107,7 @@ local timeNumber = math.floor(GetTime() * 1000);
 
 local function TimeSend(verb, value)
 	if not HasCVar("comfyTimeSet") then
-		Say("this comfyatmos.dll does not set the time of day.");
+		Say(Loc("此 comfyatmos.dll 无法设置一天中的时刻。", "this comfyatmos.dll does not set the time of day."));
 		return;
 	end
 	timeNumber = timeNumber + 1;
@@ -2060,9 +2185,9 @@ end
 -- the server's time, the computer's clock, or a fixed hour. The slider and the buttons move the fixed hour, and
 -- are dimmed in the other two. The modes are the DLL's states (TimeShown).
 local TIME_MODES = {
-	{ "Server", "Server time", 0, "The time of day the server sends. All players see the same sky." },
-	{ "Computer", "Computer time", 4, "The computer's clock, with its timezone and daylight saving. Only your client shows it." },
-	{ "Fixed", "Fixed hour", 1, "The hour set with the slider below. It stays, also after a restart. Only your client shows it." },
+	{ "Server", Loc("服务器时间", "Server time"), 0, Loc("服务器发送的时刻。所有玩家看到相同的天空。", "The time of day the server sends. All players see the same sky.") },
+	{ "Computer", Loc("电脑时间", "Computer time"), 4, Loc("使用电脑时钟，含时区与夏令时。只有你的客户端会显示。", "The computer's clock, with its timezone and daylight saving. Only your client shows it.") },
+	{ "Fixed", Loc("固定时刻", "Fixed hour"), 1, Loc("用下方滑块设定的时刻。重启后仍会保留。只有你的客户端会显示。", "The hour set with the slider below. It stays, also after a restart. Only your client shows it.") },
 };
 local timeSection = nil;
 
@@ -2073,18 +2198,18 @@ local function TimeSectionRefresh()
 	local hour, state = TimeShown();
 	local text = timeSection.text;
 	if not hour then
-		text:SetText("Waiting for comfyatmos.dll");
+		text:SetText(Loc("正在等待 comfyatmos.dll", "Waiting for comfyatmos.dll"));
 	elseif state == 0 then
 		local h, m = GetGameTime();
-		text:SetText("Server time: " .. string.format("%02d:%02d", h, m));
+		text:SetText(Loc("服务器时间：", "Server time: ") .. string.format("%02d:%02d", h, m));
 	elseif state == 1 then
-		text:SetText("Fixed hour: " .. TimeText(hour));
+		text:SetText(Loc("固定时刻：", "Fixed hour: ") .. TimeText(hour));
 	elseif state == 4 then
-		text:SetText("Computer time: " .. TimeText(hour, true));
+		text:SetText(Loc("电脑时间：", "Computer time: ") .. TimeText(hour, true));
 	elseif state == 2 then
-		text:SetText("comfytime.dll sets the time. Remove it");
+		text:SetText(Loc("由 comfytime.dll 设定时间，请移除它", "comfytime.dll sets the time. Remove it"));
 	else
-		text:SetText("Not set (another WoW.exe?). See the log");
+		text:SetText(Loc("未设定（另一个 WoW.exe？）。详见日志", "Not set (another WoW.exe?). See the log"));
 	end
 	for _, mode in ipairs(TIME_MODES) do
 		getglobal("ComfyAtmosphereTime" .. mode[1]):SetChecked(state == mode[3]);
@@ -2141,6 +2266,11 @@ local function TimeSectionBuild(parent, y, width)
 			GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
 			GameTooltip:SetText(this.comfyMode[2], 1, 1, 1);
 			GameTooltip:AddLine(this.comfyMode[4], NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 1);
+			if this.comfyMode[3] == 0 then
+				GameTooltip:AddLine(Loc("默认：服务器时间", "Default: server time"), 0.9, 0.82, 0.5, 1);
+			else
+				GameTooltip:AddLine(Loc("默认：否（默认使用服务器时间）", "Default: no (server time is the default)"), 0.9, 0.82, 0.5, 1);
+			end
 			GameTooltip:Show();
 		end);
 		box:SetScript("OnLeave", function() GameTooltip:Hide(); end);
@@ -2156,7 +2286,7 @@ local function TimeSectionBuild(parent, y, width)
 	slider:SetValueStep(0.25);
 	ComfyAtmosphereTimeHourLow:SetText("0");
 	ComfyAtmosphereTimeHourHigh:SetText("24");
-	ComfyAtmosphereTimeHourText:SetText("Hour");
+	ComfyAtmosphereTimeHourText:SetText(Loc("时刻", "Hour"));
 	slider:SetScript("OnMouseDown", function() this.dragging = true; end);
 	slider:SetScript("OnMouseUp", function() this.dragging = false; end);
 	slider:SetScript("OnValueChanged", function()
@@ -2178,7 +2308,7 @@ local function TimeSectionBuild(parent, y, width)
 	end
 	Button("Earlier", "<", 30, 4, function() TimeSend("step", -1); end);
 	Button("Later", ">", 30, 38, function() TimeSend("step", 1); end);
-	Button("DayNight", "Day/Night", 100, 72, function() TimeSend("daynight"); end);
+	Button("DayNight", Loc("白天/黑夜", "Day/Night"), 100, 72, function() TimeSend("daynight"); end);
 	y = y - 28;
 
 	timeSection = { text = text };
@@ -2210,37 +2340,38 @@ end
 -- box for all of them, sits above the sections. A control no section names goes to the last section, so a new
 -- one is never lost. Debug View is left out: the debug window has it.
 local WINDOW_VALUE_TEXT = {
-	comfyVolumeQuality = { "Low", "Medium", "High" },
+	comfyVolumeQuality = { Loc("低", "Low"), Loc("中", "Medium"), Loc("高", "High") },
 	comfyShadowResolution = { "1024", "2048", "4096" },
 };
 local WINDOW_SECTIONS = {
-	{ "Light", { "comfyVolume", "comfyVolumeStrength", "comfyVolumeQuality", "comfyVolumeDensity",
+	{ Loc("光照", "Light"), { "comfyVolume", "comfyVolumeStrength", "comfyVolumeQuality", "comfyVolumeDensity",
 	             "comfyVolumeDistance", "comfyVolumeDirection" } },
-	{ "Fog", { "comfyMist", "comfyMistDensity", "comfyMistHeight", "comfyMistBrightness", "comfyMistSun", "comfyMistToward", "comfyMistHorizon",
+	{ Loc("雾", "Fog"), { "comfyMist", "comfyMistDensity", "comfyMistHeight", "comfyMistBrightness", "comfyMistSun", "comfyMistToward", "comfyMistHorizon",
 	           "comfyMistReach", "comfyMistSky", "comfyMistPatches", "comfyMistLow", "comfyMistWater",
 	           "comfyMistMorning", "comfyMistLamps", "comfyMistWind", "comfyMistWindDir" } },
-	{ "Lamps", { "comfyLamps", "comfyLampGlow", "comfyLampDistance", "comfyLanternLight", "comfyTorchLight",
+	{ Loc("灯光", "Lamps"), { "comfyLamps", "comfyLampGlow", "comfyLampDistance", "comfyLanternLight", "comfyTorchLight",
 	             "comfyIndoorLamps", "comfyLampsDay", "comfyLighthouses", "comfyLighthouseBeam", "comfyLighthouseBeacon", "comfyLighthouseLength", "comfyLighthouseDistance", "comfyLighthouseWidth", "comfyLighthouseSpread", "comfyLighthouseSpeed", "comfyLighthouseTwoBeams", "comfyLighthouseGlint", "comfyLighthouseFace", "comfyLighthouseFaceTilt", "comfyLighthouseFaceSoft", "comfyLighthouseWaterWidth" } },
-	{ "Shadows", { "comfySunShadows", "comfySunShadowsWorld", "comfySunShadowsUnits", "comfyShadowLock",
+	{ Loc("阴影", "Shadows"), { "comfySunShadows", "comfySunShadowsWorld", "comfySunShadowsUnits", "comfyShadowLock",
 	               "comfyShadowTilt", "comfyShadowRiseFrom", "comfyShadowHighest", "comfySunShadowStrength", "comfySunShadowsNight",
 	               "comfySunShadowsUnitStrength", "comfySunShadowsBody", "comfyShadowOnWater", "comfySunGlide", "comfyTreeShade", "comfyFoliageShadeSize", "comfyFoliageShadeEdge", "comfyFoliageSelfShade", "comfyFoliageCreatureShadow", "comfySunlight", "comfyShadeTint",
 	               "comfySunTint", "comfyShadowResolution", "comfyShadowSoftness", "comfyShadowEvery",
 	               "comfyShadowNear" } },
-	{ "Sky", { "comfyRays", "comfyRaysStrength", "comfyRaysSoften", "comfyRaysSmooth", "comfyNightStrength",
-	           "comfyNightDarkness", "comfyRainDarkness", "comfyMoonlight" } },
-	{ "Clouds", { "comfyClouds", "comfyCloudCover", "comfyCloudSoftness", "comfyCloudPuffiness", "comfyCloudScale",
+	{ Loc("天空", "Sky"), { "comfyRays", "comfyRaysStrength", "comfyRaysSoften", "comfyRaysSmooth", "comfyNightStrength",
+	           "comfyNightDarkness", "comfyNightKeepSpells", "comfyRainDarkness", "comfyMoonlight" } },
+	{ Loc("云", "Clouds"), { "comfyClouds", "comfyCloudCover", "comfyCloudSoftness", "comfyCloudPuffiness", "comfyCloudScale",
 	              "comfyCloudLayerSoftness", "comfyCloudReshape", "comfyCloudSpeed", "comfyCloudTransition",
 	              "comfyCloudShapesOn", "comfyCloudShapes", "comfyCloudShapeSize", "comfyCloudShapeBillows",
 	              "comfyCloudClearing", "comfyCloudCutoutWidth" } },
-	{ "Color", { "comfyColor", "comfyDaySaturation", "comfyNightSaturation", "comfyGameGlow" } },
-	{ "Grass", { "comfyGrass", "comfyGrassWind", "comfyGrassSpeed", "comfyGrassWaveLength", "comfyGrassWindDir",
+	{ Loc("颜色", "Color"), { "comfyColor", "comfyDaySaturation", "comfyNightSaturation", "comfyGameGlow" } },
+	{ Loc("草", "Grass"), { "comfyGrass", "comfyGrassWind", "comfyGrassSpeed", "comfyGrassWaveLength", "comfyGrassWindDir",
 	             "comfyGrassLean", "comfyGrassParting", "comfyGrassPartingRadius", "frillDensity" } },
-	{ "Water", { "comfyWater", "comfyWaterZoneSaturation", "comfyWaterSunset", "comfyWaterBright", "comfyWaterClarity", "comfyWaterReflect", "comfyWaterBend", "comfyWaterCover", "comfyWaterFoam", "comfyWaterFoamDrawn", "comfyWaterFoamSize", "comfyWaterFoamReach", "comfyWaterFoamEdge", "comfyWaterWakeFoam", "comfyWaterShipWake", "comfyWaterShipForward", "comfyWaterShipDepth", "comfyWaterLakeSwash", "comfyWaterLakeFoam", "comfyWaterLakeWaves", "comfyWaterRain", "comfyWaterObjectFoam", "comfyWaterObjectFoamWidth", "comfyWaterOpenFoam", "comfyWaterOpenFoamAmount", "comfyWaterSwash", "comfyWaterSwashHeight", "comfyWaterSwashLength", "comfyWaterSwashSpeed", "comfyWaterWetSand", "comfyWaterWetSandDistance", "comfyWaterWake", "comfyWaterRippleDepth", "comfyWaterRippleMoving", "comfyWaterRippleSpread", "comfyWaterRippleSpreadMoving", "comfyWaterJumpRipple",
+	{ Loc("水面", "Water"), { "comfyWater", "comfyWaterSplit", "comfyWaterSeaR", "comfyWaterSeaG", "comfyWaterSeaB",
+	             "comfyWaterLakeR", "comfyWaterLakeG", "comfyWaterLakeB", "comfyWaterZoneSaturation", "comfyWaterSunset", "comfyWaterBright", "comfyWaterClarity", "comfyWaterReflect", "comfyWaterBend", "comfyWaterCover", "comfyWaterFoam", "comfyWaterFoamDrawn", "comfyWaterFoamSize", "comfyWaterFoamReach", "comfyWaterFoamEdge", "comfyWaterWakeFoam", "comfyWaterShipWake", "comfyWaterShipForward", "comfyWaterShipDepth", "comfyWaterLakeSwash", "comfyWaterLakeFoam", "comfyWaterLakeWaves", "comfyWaterRain", "comfyWaterObjectFoam", "comfyWaterObjectFoamWidth", "comfyWaterOpenFoam", "comfyWaterOpenFoamAmount", "comfyWaterSwash", "comfyWaterSwashHeight", "comfyWaterSwashLength", "comfyWaterSwashSpeed", "comfyWaterWetSand", "comfyWaterWetSandDistance", "comfyWaterWake", "comfyWaterRippleDepth", "comfyWaterRippleMoving", "comfyWaterRippleSpread", "comfyWaterRippleSpreadMoving", "comfyWaterJumpRipple",
 	             "comfyWaterEdge", "comfyWaterEdgeWidth",
 	             "comfyWaterGlint", "comfyWaterMoonGlint", "comfyWaterGlintSize",
 	             "comfyWaveHeight",
 	             "comfyWaveSize" } },
-	{ "Time", {} },     -- controls of its own (TimeSectionBuild), not CVars
+	{ Loc("时间", "Time"), {} },     -- controls of its own (TimeSectionBuild), not CVars
 };
 local WINDOW_MASTER = "comfyAtmosphere";
 -- Left out of this window: Debug View has the debug window (/atmos debug, the Debug button below).
@@ -2263,7 +2394,7 @@ local function WindowSliderText(control)
 	local value = tonumber(GetCVar(control.option.cvar)) or control.option.minval;
 	local names = WINDOW_VALUE_TEXT[control.option.cvar];
 	local shown = names and names[value - control.option.minval + 1] or tostring(value);
-	getglobal(control.frame:GetName() .. "Text"):SetText(WindowLabel(control.option) .. ": " .. shown);
+	getglobal(control.frame:GetName() .. "Text"):SetText(WindowLabel(control.option) .. Loc("：", ": ") .. shown);
 end
 
 local function WindowRefresh()
@@ -2282,7 +2413,13 @@ local function WindowRefresh()
 				end
 			end
 		end
-		if option.type == "checkbutton" then
+		if option.type == "heading" then
+			if enabled then
+				control.frame:SetTextColor(1, 0.82, 0);
+			else
+				control.frame:SetTextColor(0.5, 0.5, 0.5);
+			end
+		elseif option.type == "checkbutton" then
 			control.frame:SetChecked(GetCVar(option.cvar) == "1");
 			local text = getglobal(control.frame:GetName() .. "Text");
 			if enabled then
@@ -2302,12 +2439,40 @@ local function WindowRefresh()
 	windowRefreshing = false;
 end
 
+-- The default value of a control, as the Defaults button puts it back (comfyatmos.ini's, registered with
+-- the CVar by comfyatmos.dll). nil where the client has no GetCVarDefault.
+local function WindowDefaultText(option)
+	if not GetCVarDefault then
+		return nil;
+	end
+	local ok, value = pcall(GetCVarDefault, option.cvar);
+	if not ok or not value then
+		return nil;
+	end
+	if option.type == "checkbutton" then
+		return value == "1" and Loc("开启", "on") or Loc("关闭", "off");
+	end
+	local names = WINDOW_VALUE_TEXT[option.cvar];
+	local number = tonumber(value);
+	if names and number then
+		local shown = names[number - option.minval + 1];
+		if shown then
+			return shown;
+		end
+	end
+	return tostring(value);
+end
+
 local function WindowTooltip()
 	local option = this.comfyOption;
 	GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
 	GameTooltip:SetText(WindowLabel(option), 1, 1, 1);
 	if option.desc then
 		GameTooltip:AddLine(option.desc, NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 1);
+	end
+	local default = WindowDefaultText(option);
+	if default then
+		GameTooltip:AddLine(Loc("默认：", "Default: ") .. default, 0.9, 0.82, 0.5, 1);
 	end
 	if option.warning then
 		GameTooltip:AddLine(option.warning, RED_FONT_COLOR.r, RED_FONT_COLOR.g, RED_FONT_COLOR.b, 1);
@@ -2441,7 +2606,17 @@ local function WindowBuild()
 	local function Add(option, i, parent, x, y, width)
 		local name = "ComfyAtmosphereWindowControl" .. i;
 		local control = { option = option };
-		if option.type == "checkbutton" then
+		if option.type == "heading" then
+			-- A heading row of a group ("海水颜色：", "湖泊颜色："): plain text, no control (2026-12-22).
+			local label = parent:CreateFontString(name .. "Text", "OVERLAY", "GameFontNormal");
+			label:SetPoint("TOPLEFT", parent, "TOPLEFT", x + 4, y - 4);
+			label:SetText(WindowLabel(option));
+			label:SetTextColor(1, 0.82, 0);
+			control.frame = label;
+			control.heading = true;
+			table.insert(windowControls, control);
+			return y - 20;
+		elseif option.type == "checkbutton" then
 			local box = CreateFrame("CheckButton", name, parent, "UICheckButtonTemplate");
 			box:SetWidth(26);
 			box:SetHeight(26);
@@ -2474,7 +2649,7 @@ local function WindowBuild()
 			end);
 			slider.comfyControl = control;
 			control.frame = slider;
-			y = y - 50;
+			y = y - 50 - (option.spaceAfter or 0);
 		end
 		control.frame.comfyOption = option;
 		control.frame:SetScript("OnEnter", WindowTooltip);
@@ -2538,11 +2713,16 @@ local function WindowBuild()
 	for i, option in ipairs(ENTRIES) do
 		if option.cvar ~= WINDOW_MASTER and not WINDOW_LEFT_OUT[option.cvar] and HasCVar(option.cvar) then
 			local t = sectionOf[option.cvar] or others;
+			local first = table.getn(windowControls) + 1;
 			heights[t] = Add(option, i, contents[t], 0, heights[t], CONTENT_WIDTH);
+			-- Remember the section each control belongs to, so Defaults can reset just the one shown.
+			for k = first, table.getn(windowControls) do
+				windowControls[k].section = t;
+			end
 		end
 	end
 	for t = 1, count do
-		if WINDOW_SECTIONS[t][1] == "Time" then
+		if WINDOW_SECTIONS[t][1] == Loc("时间", "Time") then
 			heights[t] = TimeSectionBuild(contents[t], heights[t], CONTENT_WIDTH);
 		end
 	end
@@ -2573,37 +2753,50 @@ local function WindowBuild()
 	Choose(window.comfyTab or 1);
 
 	-- The values comfyatmos.dll registered the CVars with, which are comfyatmos.ini's. GetCVarDefault is
-	-- not in every 1.12 client, so the button is only there where it is.
+	-- not in every 1.12 client, so the button is only there where it is. It puts back only the controls of
+	-- the section being shown (2026-12-23, the owner); the master box at the top and the other sections
+	-- keep their values.
 	if GetCVarDefault then
 		local defaults = CreateFrame("Button", "ComfyAtmosphereWindowDefaults", window, "UIPanelButtonTemplate");
 		defaults:SetWidth(72);
 		defaults:SetHeight(22);
 		defaults:SetPoint("BOTTOMLEFT", window, "BOTTOMLEFT", 14, 12);
-		defaults:SetText(DEFAULTS or "Defaults");
+		defaults:SetText(DEFAULTS or Loc("默认", "Defaults"));
 		GreyButton(defaults);
 		defaults:SetScript("OnClick", function()
+			local tab = window.comfyTab or 1;
 			for _, control in ipairs(windowControls) do
-				local ok, value = pcall(GetCVarDefault, control.option.cvar);
-				if ok and value then
-					SetCVar(control.option.cvar, value);
+				if control.section == tab then
+					local ok, value = pcall(GetCVarDefault, control.option.cvar);
+					if ok and value then
+						SetCVar(control.option.cvar, value);
+					end
 				end
 			end
 			WindowRefresh();
 		end);
+		defaults:SetScript("OnEnter", function()
+			GameTooltip:SetOwner(this, "ANCHOR_RIGHT");
+			GameTooltip:SetText(Loc("默认设置", "Default settings"), 1, 1, 1);
+			GameTooltip:AddLine(Loc("只把当前栏目的所有设置还原为默认值，其他栏目不受影响。", "Puts back the defaults of the controls in the section being shown only; the other sections keep their values."),
+				NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 1);
+			GameTooltip:Show();
+		end);
+		defaults:SetScript("OnLeave", WindowTooltipHide);
 	end
 	-- The debug panel (/atmos debug), between the two.
 	local debug = CreateFrame("Button", "ComfyAtmosphereWindowDebug", window, "UIPanelButtonTemplate");
 	debug:SetWidth(72);
 	debug:SetHeight(22);
 	debug:SetPoint("BOTTOM", window, "BOTTOM", 0, 12);
-	debug:SetText("Debug");
+	debug:SetText(Loc("调试", "Debug"));
 	GreyButton(debug);
 	debug:SetScript("OnClick", function() ComfyAtmosphere_DebugToggle(); end);
 	local done = CreateFrame("Button", "ComfyAtmosphereWindowDone", window, "UIPanelButtonTemplate");
 	done:SetWidth(72);
 	done:SetHeight(22);
 	done:SetPoint("BOTTOMRIGHT", window, "BOTTOMRIGHT", -14, 12);
-	done:SetText(CLOSE or "Close");
+	done:SetText(CLOSE or Loc("关闭", "Close"));
 	done:SetScript("OnClick", function() window:Hide(); end);
 
 	-- ShaguTweaks' dark mode darkens the frames there when it loads, and this window is built later, on the
@@ -2617,7 +2810,7 @@ end
 
 local function WindowToggle()
 	if not DllLoaded() then
-		DEFAULT_CHAT_FRAME:AddMessage("|cff88cc88atmos|r: comfyatmos.dll is not loaded, so there are no settings to show.");
+		DEFAULT_CHAT_FRAME:AddMessage(Loc("|cff88cc88atmos|r: comfyatmos.dll 未加载，因此没有可显示的设置。", "|cff88cc88atmos|r: comfyatmos.dll is not loaded, so there are no settings to show."));
 		return;
 	end
 	if not window then
@@ -2682,7 +2875,7 @@ tuneFrame:SetScript("OnUpdate", function()
 	elseif GetTime() < tuneUntil then
 		return;
 	else
-		Say("no answer from comfyatmos.dll.");
+		Say(Loc("comfyatmos.dll 没有回应。", "no answer from comfyatmos.dll."));
 	end
 	tuneWaiting = nil;
 	SetCVar("comfyTune", "");
@@ -2718,59 +2911,59 @@ SLASH_COMFYATMOS1 = "/atmos";
 -- comfyatmos.dll's own keys (F11, F12, Ctrl+PageUp and the rest) are read past the game's key bindings, so they
 -- are off unless the debug panel's Developer keys box is ticked (2026-10-07).
 
-BINDING_HEADER_COMFYATMOSPHERE           = "ComfyAtmosphere";
-BINDING_NAME_COMFYATMOSPHERE_PROBE       = "Probe (log one frame)";
-BINDING_NAME_COMFYATMOSPHERE_STATS       = "Show or hide the stats";
-BINDING_NAME_COMFYATMOSPHERE_DEBUG       = "Show or hide the debug panel";
-BINDING_NAME_COMFYATMOSPHERE_RELOAD      = "Read comfyatmos.ini again";
-BINDING_NAME_COMFYATMOSPHERE_RAYS        = "Sun rays on or off";
-BINDING_NAME_COMFYATMOSPHERE_VOLUME      = "Volumetric light on or off";
-BINDING_NAME_COMFYATMOSPHERE_BENCH       = "Run the benchmark";
-BINDING_NAME_COMFYATMOSPHERE_TIME_LATER  = "Time of day later";
-BINDING_NAME_COMFYATMOSPHERE_TIME_EARLIER = "Time of day earlier";
-BINDING_NAME_COMFYATMOSPHERE_DAYNIGHT    = "Day or night";
+BINDING_HEADER_COMFYATMOSPHERE           = Loc("大气氛围", "ComfyAtmosphere");
+BINDING_NAME_COMFYATMOSPHERE_PROBE       = Loc("探针（记录一帧）", "Probe (log one frame)");
+BINDING_NAME_COMFYATMOSPHERE_STATS       = Loc("显示/隐藏统计数据", "Show or hide the stats");
+BINDING_NAME_COMFYATMOSPHERE_DEBUG       = Loc("显示/隐藏调试面板", "Show or hide the debug panel");
+BINDING_NAME_COMFYATMOSPHERE_RELOAD      = Loc("重新读取 comfyatmos.ini", "Read comfyatmos.ini again");
+BINDING_NAME_COMFYATMOSPHERE_RAYS        = Loc("阳光光束 开/关", "Sun rays on or off");
+BINDING_NAME_COMFYATMOSPHERE_VOLUME      = Loc("体积光 开/关", "Volumetric light on or off");
+BINDING_NAME_COMFYATMOSPHERE_BENCH       = Loc("运行性能测试", "Run the benchmark");
+BINDING_NAME_COMFYATMOSPHERE_TIME_LATER  = Loc("时刻推后", "Time of day later");
+BINDING_NAME_COMFYATMOSPHERE_TIME_EARLIER = Loc("时刻提前", "Time of day earlier");
+BINDING_NAME_COMFYATMOSPHERE_DAYNIGHT    = Loc("白天/黑夜", "Day or night");
 
 -- The debug views, as kDebugViews in comfyatmos's cvars.cpp and the Debug View slider's tooltip above: keep
 -- the three in the same order. The first is view 0.
 local DEBUG_VIEWS = {
-	"off",
-	"volumetric light: the glow alone",
-	"volumetric light: share of each line in sun",
-	"volumetric light: the shadow map",
-	"volumetric light: the depth it reads",
-	"sun shadows: the shade alone",
-	"lamps: the glow alone",
-	"lamps: the distance read",
-	"lamps: the light on surfaces alone",
-	"sun rays: the mask",
-	"sun rays: the rays alone",
-	"sun rays: the sky kept before the clouds",
-	"fog: how much gets through (white = clear)",
-	"fog: the sky's light on it alone",
-	"fog: where mist collects (low ground, water)",
-	"sun shadows: the bodies it finds",
-	"water: as drawn, over what lies under it: magenta the far slice, orange untextured draws, cyan terrain past 80 yards",
-	"water: the foam alone",
-	"water: the wet sand alone",
-	"water: what lies under it (red: the far terrain, blue: only sky behind)",
-	"water: ripples (red, green) and the wake (blue)",
-	"water: the game's own water drawn (red), other liquid (magenta), ours off",
-	"water: the height over the water, in contours every 0.1 yards (green above, red below, blue the dry cells)",
-	"water: the slope the swash uses (dark to bright up to 0.3, a line every 0.05)",
-	"sun shadows: where the shade comes from (red solid, green leaves, blue hills)",
-	"sun shadows: shade taken off behind a hill (red solid, green leaves, blue where the check runs)",
-	"sun shadows: the hill check's depths (red the solid caster before the hill, green behind it, blue the point behind the hill)",
-	"water: the drawn foam (white) over its age (red), the open water's foam (blue)",
-	"sun shadows: the water it finds (blue: the water's depth over a bed, grey: none, so the shade falls on what the depth shows)",
-	"water: the depth under it (0 to 256 yards, blue to red, a line at 1, 2, 4, 8 ... 256; hatched: the map's depth)",
-	"grass: the bend (black still, white the tips; blue where it comes from the texture)",
-	"clouds: the shapes (red), the layer (blue)",
-	"water: each foam by its source (red the shore, green round objects, blue the wake, yellow open water, white the lip and the ripples)",
-	"water: the game's rain splashes left out; its other particles red under the water, green above",
-	"sun: dots where the effects take it: yellow the light, red the shadows' sun, blue the other moon, white the sky's own sprites",
-	"water: what draws each pixel (grey our water, yellow the shore, red the bed bare under water, cyan foam, green glint, white not a number; dots in their own colour: none of ours)",
-	"water: the waves (red the slope, full at 0.2; green the swell's height, half where flat, a yard up full; blue the whitecaps)",
-	"water: the mix (red the reflection's share x5, green what gets through to the bed, blue the path under the surface, full at 10 yards)",
+	Loc("关闭", "off"),
+	Loc("体积光：仅光晕", "volumetric light: the glow alone"),
+	Loc("体积光：每条光线处于阳光中的比例", "volumetric light: share of each line in sun"),
+	Loc("体积光：阴影贴图", "volumetric light: the shadow map"),
+	Loc("体积光：所读取的深度", "volumetric light: the depth it reads"),
+	Loc("太阳阴影：仅暗部", "sun shadows: the shade alone"),
+	Loc("灯光：仅光晕", "lamps: the glow alone"),
+	Loc("灯光：读取的距离", "lamps: the distance read"),
+	Loc("灯光：仅照射在表面上的光", "lamps: the light on surfaces alone"),
+	Loc("阳光光束：遮罩", "sun rays: the mask"),
+	Loc("阳光光束：仅光束", "sun rays: the rays alone"),
+	Loc("阳光光束：云之前的天空", "sun rays: the sky kept before the clouds"),
+	Loc("雾：透过率（白色＝清澈）", "fog: how much gets through (white = clear)"),
+	Loc("雾：仅天空对它的照明", "fog: the sky's light on it alone"),
+	Loc("雾：薄雾聚集处（低地、水面）", "fog: where mist collects (low ground, water)"),
+	Loc("太阳阴影：找到的物体", "sun shadows: the bodies it finds"),
+	Loc("水面：按绘制结果叠加在下方内容上：洋红为远端切片，橙色为无贴图绘制，青色为 80 码外的地形", "water: as drawn, over what lies under it: magenta the far slice, orange untextured draws, cyan terrain past 80 yards"),
+	Loc("水面：仅泡沫", "water: the foam alone"),
+	Loc("水面：仅湿沙", "water: the wet sand alone"),
+	Loc("水面：下方的内容（红：远处地形，蓝：后面只有天空）", "water: what lies under it (red: the far terrain, blue: only sky behind)"),
+	Loc("水面：涟漪（红、绿）与尾迹（蓝）", "water: ripples (red, green) and the wake (blue)"),
+	Loc("水面：游戏自带水面（红）、其他液体（洋红）、本模组关闭", "water: the game's own water drawn (red), other liquid (magenta), ours off"),
+	Loc("水面：相对水面的高度，每 0.1 码一条等高线（绿为上方，红为下方，蓝为干格）", "water: the height over the water, in contours every 0.1 yards (green above, red below, blue the dry cells)"),
+	Loc("水面：涌浪所用的坡度（暗到亮至 0.3，每 0.05 一条线）", "water: the slope the swash uses (dark to bright up to 0.3, a line every 0.05)"),
+	Loc("太阳阴影：暗部的来源（红为实体，绿为树叶，蓝为山丘）", "sun shadows: where the shade comes from (red solid, green leaves, blue hills)"),
+	Loc("太阳阴影：山丘后去掉的暗部（红为实体，绿为树叶，蓝为检测处）", "sun shadows: shade taken off behind a hill (red solid, green leaves, blue where the check runs)"),
+	Loc("太阳阴影：山丘检测的深度（红为山丘前的实体投射者，绿为山丘之后，蓝为山丘后的点）", "sun shadows: the hill check's depths (red the solid caster before the hill, green behind it, blue the point behind the hill)"),
+	Loc("水面：绘制的泡沫（白）与其存在时间（红），开阔水面泡沫（蓝）", "water: the drawn foam (white) over its age (red), the open water's foam (blue)"),
+	Loc("太阳阴影：找到的水面（蓝：水底之上的水深，灰：无，故阴影落在深度所示之处）", "sun shadows: the water it finds (blue: the water's depth over a bed, grey: none, so the shade falls on what the depth shows)"),
+	Loc("水面：其下方的深度（0 到 256 码，蓝到红，1、2、4、8 … 256 处各一条线；斜线为地图深度）", "water: the depth under it (0 to 256 yards, blue to red, a line at 1, 2, 4, 8 ... 256; hatched: the map's depth)"),
+	Loc("草：弯曲（黑为静止，白为尖端；蓝为来自贴图的部分）", "grass: the bend (black still, white the tips; blue where it comes from the texture)"),
+	Loc("云：造型（红），云层（蓝）", "clouds: the shapes (red), the layer (blue)"),
+	Loc("水面：按来源分类的泡沫（红为岸边，绿为物体周围，蓝为尾迹，黄为开阔水面，白为水缘与涟漪）", "water: each foam by its source (red the shore, green round objects, blue the wake, yellow open water, white the lip and the ripples)"),
+	Loc("水面：略去游戏雨滴溅落；其他粒子水下为红、水上为绿", "water: the game's rain splashes left out; its other particles red under the water, green above"),
+	Loc("太阳：各效果取用的点：黄为光照，红为阴影的太阳，蓝为另一颗月亮，白为天空自身的精灵", "sun: dots where the effects take it: yellow the light, red the shadows' sun, blue the other moon, white the sky's own sprites"),
+	Loc("水面：各像素的绘制来源（灰为本模组的水，黄为岸边，红为水下裸露水底，青为泡沫，绿为反光，白为非数值；同色点表示不属于本模组）", "water: what draws each pixel (grey our water, yellow the shore, red the bed bare under water, cyan foam, green glint, white not a number; dots in their own colour: none of ours)"),
+	Loc("水面：波浪（红为坡度，0.2 时满；绿为涌浪高度，平坦处一半，升高一码为满；蓝为白浪）", "water: the waves (red the slope, full at 0.2; green the swell's height, half where flat, a yard up full; blue the whitecaps)"),
+	Loc("水面：混合（红为倒影占比×5，绿为透到水底的部分，蓝为水下路径，10 码时为满）", "water: the mix (red the reflection's share x5, green what gets through to the bed, blue the path under the surface, full at 10 yards)"),
 };
 
 local PANEL_BACKDROP = {
@@ -2798,7 +2991,7 @@ local function PanelMake(name, title, width, x, y)
 	local t = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	t:SetPoint("TOPLEFT", f, "TOPLEFT", 12, -10);
 	t:SetText(title);
-	local close = CreateFrame("Button", name .. "Close", f, "UIPanelCloseButton");
+	local close = CreateFrame("Button", name .. Loc("关闭", "Close"), f, "UIPanelCloseButton");
 	close:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0);
 	f:Hide();
 	return f;
@@ -2830,87 +3023,87 @@ local function StatsRows(v)
 		table.insert(rows, { label, value, warn });
 	end
 
-	Head("Position");
+	Head(Loc("位置", "Position"));
 	local zone = GetRealZoneText() or "";
 	local sub = GetSubZoneText() or "";
-	Row("Zone", (sub ~= "" and sub ~= zone) and (zone .. ", " .. sub) or zone);
+	Row(Loc("区域", "Zone"), (sub ~= "" and sub ~= zone) and (zone .. ", " .. sub) or zone);
 	if not (WorldMapFrame and WorldMapFrame:IsVisible()) then
 		SetMapToCurrentZone();
 	end
 	local mx, my = GetPlayerMapPosition("player");
 	if mx and my and (mx > 0 or my > 0) then
-		Row("Map", string.format("%.1f, %.1f", mx * 100, my * 100));
+		Row(Loc("地图", "Map"), string.format("%.1f, %.1f", mx * 100, my * 100));
 	end
 	if v.pos == "1" then
-		Row("World", G("x") .. ", " .. G("y") .. ", " .. G("z") .. ((v.map and v.map ~= "") and ("  (" .. v.map .. ")") or ""));
+		Row(Loc("世界坐标", "World"), G("x") .. ", " .. G("y") .. ", " .. G("z") .. ((v.map and v.map ~= "") and ("  (" .. v.map .. ")") or ""));
 	end
 	-- The DLL's indoor test (MapIndoors): the answer, and the step that decided it.
-	Row("Inside building", v["in"] == "1" and "true" or (v["in"] == "0" and "false" or "?"));
+	Row(Loc("在建筑内", "Inside building"), v["in"] == "1" and Loc("是", "true") or (v["in"] == "0" and Loc("否", "false") or "?"));
 	local _, _, building, reason = string.find(G("inwhy"), "^(.-): (.*)$");
 	if building then
-		Row("Building", building);
-		Row("Why", reason);
+		Row(Loc("建筑", "Building"), building);
+		Row(Loc("原因", "Why"), reason);
 	else
-		Row("Why", G("inwhy"));
+		Row(Loc("原因", "Why"), G("inwhy"));
 	end
 
-	Head("Frame");
-	Row("Frame rate", G("fps") .. " fps");
+	Head(Loc("帧", "Frame"));
+	Row(Loc("帧率", "Frame rate"), G("fps") .. Loc(" 帧/秒", " fps"));
 
 	-- The sun three ways, in degrees (azimuth, elevation): what the sky shows (or the clock, before the sky
 	-- is seen), the glided sun that the light, the rays, the water and the fog use, and the held sun the
 	-- shadow maps are drawn with.
-	Head("Sun");
-	Row("Game time", G("gametime"));
-	Row("Measured (" .. G("sunsrc") .. ")", G("sunmaz") .. ", " .. G("sunmel"));
-	Row("Glided (light, water)", G("sungaz") .. ", " .. G("sungel"));
+	Head(Loc("太阳", "Sun"));
+	Row(Loc("游戏时间", "Game time"), G("gametime"));
+	Row(Loc("实测（", "Measured (") .. G("sunsrc") .. ")", G("sunmaz") .. ", " .. G("sunmel"));
+	Row(Loc("平滑后（光照、水面）", "Glided (light, water)"), G("sungaz") .. ", " .. G("sungel"));
 	if v.sunheld == "1" then
-		Row("Held (shadows)", G("sunhaz") .. ", " .. G("sunhel"));
+		Row(Loc("保持（阴影）", "Held (shadows)"), G("sunhaz") .. ", " .. G("sunhel"));
 		local ago = tonumber(v.sunstepago) or -1;
-		Row("Shadow steps", G("sunsteps") .. " in the last second, the last " ..
-			(ago >= 0 and string.format("%.1f s ago", ago) or "never") .. "  (step " .. G("sunstep") .. " deg)",
+		Row(Loc("阴影步进", "Shadow steps"), G("sunsteps") .. Loc("（过去一秒内），最近 ", " in the last second, the last ") ..
+			(ago >= 0 and string.format(Loc("%.1f 秒前", "%.1f s ago"), ago) or Loc("从未", "never")) .. Loc("  （步长 ", "  (step ") .. G("sunstep") .. Loc(" 度）", " deg)"),
 			(tonumber(v.sunsteps) or 0) > 0);
 	else
-		Row("Held (shadows)", "not drawn yet");
+		Row(Loc("保持（阴影）", "Held (shadows)"), Loc("尚未绘制", "not drawn yet"));
 	end
 
-	Head("Shadow casters");
-	Row("Held", G("held") .. "  (" .. G("models") .. " models, " .. G("fixed") .. " buildings)");
-	Row("Moving", G("moving"));
-	Row("Drawn into the map", G("drawn"));
-	Row("Recorded a frame", G("rec") .. " of " .. G("seen") .. " draws");
-	Row("Turned away a frame", "depth writes off " .. G("zw") .. ", blended " .. G("blend") .. ", dynamic " .. G("dyn"));
+	Head(Loc("阴影投射者", "Shadow casters"));
+	Row(Loc("保持", "Held"), G("held") .. Loc("  （", "  (") .. G("models") .. Loc(" 个模型，", " models, ") .. G("fixed") .. Loc(" 座建筑）", " buildings)"));
+	Row(Loc("移动", "Moving"), G("moving"));
+	Row(Loc("绘入贴图", "Drawn into the map"), G("drawn"));
+	Row(Loc("记录一帧", "Recorded a frame"), G("rec") .. " / " .. G("seen") .. Loc(" 次绘制", " draws"));
+	Row(Loc("一帧内被拒", "Turned away a frame"), Loc("关闭深度写入 ", "depth writes off ") .. G("zw") .. Loc("，混合 ", ", blended ") .. G("blend") .. Loc("，动态 ", ", dynamic ") .. G("dyn"));
 
-	Head("Last second");
-	Row("Added", G("added"));
-	Row("Dropped", G("dropped") .. "  (aged " .. G("dage") .. ", in view " .. G("dview") .. ", overwritten " .. G("dover") .. ")");
+	Head(Loc("上一秒", "Last second"));
+	Row(Loc("加入", "Added"), G("added"));
+	Row(Loc("丢弃", "Dropped"), G("dropped") .. Loc("  （过期 ", "  (aged ") .. G("dage") .. Loc("，视野内 ", ", in view ") .. G("dview") .. Loc("，被覆盖 ", ", overwritten ") .. G("dover") .. ")");
 
-	Head("Within 40 yards of you");
-	Row("Added", G("nadd"));
-	Row("Dropped", G("ndrop"), (tonumber(v.ndrop) or 0) > 0);
+	Head(Loc("你周围 40 码内", "Within 40 yards of you"));
+	Row(Loc("加入", "Added"), G("nadd"));
+	Row(Loc("丢弃", "Dropped"), G("ndrop"), (tonumber(v.ndrop) or 0) > 0);
 	if v.nwhy and v.nwhy ~= "" then
-		Row("Why", v.nwhy);
+		Row(Loc("原因", "Why"), v.nwhy);
 	end
-	Row("Refused (map files)", G("nref"));
+	Row(Loc("拒绝（地图文件）", "Refused (map files)"), G("nref"));
 
-	Head("Fog");
+	Head(Loc("雾", "Fog"));
 	if v.fog == "1" then
-		Row("Density", G("fogd") .. " a yard  (x" .. G("morning") .. " at this hour)");
+		Row(Loc("浓度", "Density"), G("fogd") .. Loc(" 每码  （×", " a yard  (x") .. G("morning") .. Loc(" 于此时段）", " at this hour)"));
 		local ground = G("ground");
 		if (tonumber(v.notile) or 0) > 0 then
-			ground = ground .. "  (" .. v.notile .. " cells without a tile)";
+			ground = ground .. Loc("  （", "  (") .. v.notile .. Loc(" 个无图块的格子）", " cells without a tile)");
 		end
-		Row("Ground", ground);
-		Row("Wet cells", G("wet"));
-		Row("Patches", v.patches == "1" and "on" or "off");
+		Row(Loc("地面", "Ground"), ground);
+		Row(Loc("湿润格", "Wet cells"), G("wet"));
+		Row(Loc("斑块", "Patches"), v.patches == "1" and Loc("开", "on") or Loc("关", "off"));
 	else
-		Row("Fog", v.fog and "off" or "?");
+		Row(Loc("雾", "Fog"), v.fog and Loc("关", "off") or "?");
 	end
 	return rows;
 end
 
 local function StatsBuild()
-	local f = PanelMake("ComfyAtmosphereStats", "Atmosphere stats", 420, 20, -120);
+	local f = PanelMake("ComfyAtmosphereStats", Loc("大气统计", "Atmosphere stats"), 420, 20, -120);
 	f.labels, f.values = {}, {};
 	for i = 1, STATS_ROWS do
 		local label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
@@ -2932,7 +3125,7 @@ local function StatsBuild()
 		local raw = string.gsub(GetCVar("comfyStats") or "", "%s+$", "");
 		local rows;
 		if raw == "" then
-			rows = { { "Waiting for comfyatmos.dll (a second)..." } };
+			rows = { { Loc("正在等待 comfyatmos.dll（一秒）...", "Waiting for comfyatmos.dll (a second)...") } };
 		else
 			rows = StatsRows(StatsParse(raw));
 		end
@@ -2965,7 +3158,7 @@ end
 
 function ComfyAtmosphere_StatsToggle()
 	if not HasCVar("comfyStats") then
-		Say("this comfyatmos.dll has no stats.");
+		Say(Loc("此 comfyatmos.dll 没有统计数据。", "this comfyatmos.dll has no stats."));
 		return;
 	end
 	if not statsFrame then
@@ -3014,8 +3207,8 @@ local function DebugRefresh()
 		return;
 	end
 	local v = DebugViewNow();
-	debugFrame.view:SetText("View " .. v .. ": " .. DEBUG_VIEWS[v + 1]);
-	ComfyAtmosphereDebugTrace:SetText(traceOn and "Trace: on" or "Trace: off");
+	debugFrame.view:SetText(Loc("视图 ", "View ") .. v .. Loc("：", ": ") .. DEBUG_VIEWS[v + 1]);
+	ComfyAtmosphereDebugTrace:SetText(traceOn and Loc("跟踪：开", "Trace: on") or Loc("跟踪：关", "Trace: off"));
 
 	if HasCVar("comfyHotkeys") then
 		ComfyAtmosphereDebugHotkeys:SetChecked(GetCVar("comfyHotkeys") == "1");
@@ -3029,11 +3222,11 @@ local function DebugViewStep(step)
 end
 
 local function DebugBuild()
-	local f = PanelMake("ComfyAtmosphereDebug", "Atmosphere debug", 300, 400, -120);
-	DebugButton(f, "Probe", "Probe", 132, 12, -30, function() ComfyAtmosphere_Probe(); end);
-	DebugButton(f, "Stats", "Stats", 132, 152, -30, function() ComfyAtmosphere_StatsToggle(); end);
-	DebugButton(f, "Bench", "Benchmark", 132, 12, -56, function() SlashCmdList["COMFYATMOS"]("bench"); end);
-	DebugButton(f, "Trace", "Trace: off", 132, 152, -56, function()
+	local f = PanelMake("ComfyAtmosphereDebug", Loc("大气调试", "Atmosphere debug"), 300, 400, -120);
+	DebugButton(f, "Probe", Loc("探针", "Probe"), 132, 12, -30, function() ComfyAtmosphere_Probe(); end);
+	DebugButton(f, "Stats", Loc("统计", "Stats"), 132, 152, -30, function() ComfyAtmosphere_StatsToggle(); end);
+	DebugButton(f, "Bench", Loc("性能测试", "Benchmark"), 132, 12, -56, function() SlashCmdList["COMFYATMOS"]("bench"); end);
+	DebugButton(f, "Trace", Loc("跟踪：关", "Trace: off"), 132, 152, -56, function()
 		-- The next probe also traces 180 frames, line by line. The game runs slowly while it does.
 		traceOn = not traceOn;
 		SlashCmdList["COMFYATMOS"]("general.trace " .. (traceOn and "1" or "0"));
@@ -3041,7 +3234,7 @@ local function DebugBuild()
 	end);
 	local heading = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
 	heading:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -88);
-	heading:SetText("Debug view");
+	heading:SetText(Loc("调试视图", "Debug view"));
 	DebugButton(f, "Prev", "<", 30, 12, -102, function() DebugViewStep(-1); end);
 	DebugButton(f, "Next", ">", 30, 254, -102, function() DebugViewStep(1); end);
 	local view = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
@@ -3057,10 +3250,10 @@ local function DebugBuild()
 	hotkeys:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -134);
 	hotkeys:SetWidth(24);
 	hotkeys:SetHeight(24);
-	ComfyAtmosphereDebugHotkeysText:SetText("Developer keys (F11, F12, Ctrl+PageUp)");
+	ComfyAtmosphereDebugHotkeysText:SetText(Loc("开发者按键（F11、F12、Ctrl+PageUp）", "Developer keys (F11, F12, Ctrl+PageUp)"));
 	hotkeys:SetScript("OnClick", function()
 		if not HasCVar("comfyHotkeys") then
-			Say("this comfyatmos.dll has no Developer keys switch: its keys are always on.");
+			Say(Loc("此 comfyatmos.dll 没有开发者按键开关：其按键始终开启。", "this comfyatmos.dll has no Developer keys switch: its keys are always on."));
 			return;
 		end
 		SetCVar("comfyHotkeys", this:GetChecked() and "1" or "0");
@@ -3081,7 +3274,7 @@ end
 
 function ComfyAtmosphere_DebugToggle()
 	if not DllLoaded() then
-		Say("comfyatmos.dll is not loaded.");
+		Say(Loc("comfyatmos.dll 未加载。", "comfyatmos.dll is not loaded."));
 		return;
 	end
 	if not debugFrame then
@@ -3112,10 +3305,10 @@ SlashCmdList["COMFYATMOS"] = function(msg)
 		return;
 	end
 	if command == "help" then
-		Say("/atmos: the settings window. /atmos debug: buttons for finding faults. /atmos stats: figures on screen.");
+		Say(Loc("/atmos：设置窗口。 /atmos debug：排错按钮。 /atmos stats：屏幕上的数据。", "/atmos: the settings window. /atmos debug: buttons for finding faults. /atmos stats: figures on screen."));
 	end
 	if not HasCVar("comfyTune") then
-		Say("this comfyatmos.dll has no /atmos. It needs the version from 2026-09-29 or later.");
+		Say(Loc("此 comfyatmos.dll 不支持 /atmos。需要 2026-09-29 或更新的版本。", "this comfyatmos.dll has no /atmos. It needs the version from 2026-09-29 or later."));
 		return;
 	end
 	if tuneWaiting then
@@ -3174,15 +3367,15 @@ end
 
 local function MinimapMenuInit()
 	local entries = {
-		{ "Options", WindowToggle, window and window:IsShown() },
-		{ "Debug", ComfyAtmosphere_DebugToggle, debugFrame and debugFrame:IsShown() },
-		{ "Stats", ComfyAtmosphere_StatsToggle, statsFrame and statsFrame:IsShown() },
-		{ "Probe", ComfyAtmosphere_Probe },
+		{ Loc("设置", "Options"), WindowToggle, window and window:IsShown() },
+		{ Loc("调试", "Debug"), ComfyAtmosphere_DebugToggle, debugFrame and debugFrame:IsShown() },
+		{ Loc("统计", "Stats"), ComfyAtmosphere_StatsToggle, statsFrame and statsFrame:IsShown() },
+		{ Loc("探针", "Probe"), ComfyAtmosphere_Probe },
 	};
 	-- Every row keeps the room for a tick, Probe and the title too: the client moves the text of a row
 	-- with notCheckable 27 pixels to the left, out of line with the others.
 	local info = UIDropDownMenu_CreateInfo();
-	info.text = "Atmosphere";
+	info.text = Loc("大气氛围", "Atmosphere");
 	info.isTitle = 1;
 	UIDropDownMenu_AddButton(info);
 	for _, entry in ipairs(entries) do
@@ -3252,11 +3445,11 @@ local function MinimapButtonBuild()
 	end);
 	b:SetScript("OnEnter", function()
 		GameTooltip:SetOwner(this, "ANCHOR_LEFT");
-		GameTooltip:SetText("Atmosphere", 1, 1, 1);
-		GameTooltip:AddLine("Click: settings", NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b);
-		GameTooltip:AddLine("Right-click: options, debug, stats, probe",
+		GameTooltip:SetText(Loc("大气氛围", "Atmosphere"), 1, 1, 1);
+		GameTooltip:AddLine(Loc("左键：设置", "Click: settings"), NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b);
+		GameTooltip:AddLine(Loc("右键：设置、调试、统计、探针", "Right-click: options, debug, stats, probe"),
 			NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b);
-		GameTooltip:AddLine("Drag: move", NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b);
+		GameTooltip:AddLine(Loc("拖动：移动", "Drag: move"), NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b);
 		GameTooltip:Show();
 	end);
 	b:SetScript("OnLeave", function() GameTooltip:Hide(); end);
@@ -3281,8 +3474,8 @@ frame:SetScript("OnEvent", function()
 	end
 	if not AddControls() then
 		DEFAULT_CHAT_FRAME:AddMessage(
-			"|cff88cc88comfyatmosphere|r: this client's options panel has no page for the settings. "
-			.. "Type /atmos to open them.");
+			Loc("|cff88cc88comfyatmosphere|r: 本客户端的设置面板没有对应页面。", "|cff88cc88comfyatmosphere|r: this client's options panel has no page for the settings. ")
+			.. Loc("请输入 /atmos 打开设置。", "Type /atmos to open them."));
 	end
 	MinimapButtonBuild();
 	syncFrame:Show();

@@ -107,6 +107,11 @@ namespace
                 kCloudCover, kCloudShapes, kCloudSoftness, kCloudBillows, kCloudClearing,
                 kCloudSpeed, kCloudTransition, kCloudScale, kCloudLayerSoftness, kCloudCutoutWidth, kCloudShapeSize, kCloudReshape, kCloudPuffiness, kCloudShapesOn,
                 kJumpRipple, kGameGlow, kWetSandReach, kZoneSaturation, kRiseFrom, kHighest,
+                // Independent water colours (2026-12-22): [water] splitColour and the sea's and the lakes' RGB,
+                // a channel each.
+                kWaterSplit, kWaterSeaR, kWaterSeaG, kWaterSeaB, kWaterLakeR, kWaterLakeG, kWaterLakeB,
+                // Spell brightness at night (2026-12-25): [night] keepSpells, percent.
+                kNightKeepSpells,
                 kKnobs };
 
     const char* const kNames[kKnobs] = {
@@ -282,6 +287,17 @@ namespace
         // Low Sun From (2026-10-14) and Highest Sun (2026-10-15): [sunshadows] riseFrom and highest, in degrees.
         "comfyShadowRiseFrom",
         "comfyShadowHighest",
+        // Independent water colours (2026-12-22): [water] splitColour (checkbox), seaColour RGB and lakeColour RGB,
+        // 0..255 a channel.
+        "comfyWaterSplit",
+        "comfyWaterSeaR",
+        "comfyWaterSeaG",
+        "comfyWaterSeaB",
+        "comfyWaterLakeR",
+        "comfyWaterLakeG",
+        "comfyWaterLakeB",
+        // Spell brightness at night (2026-12-25): [night] keepSpells, as a percentage.
+        "comfyNightKeepSpells",
     };
 
     // The Debug View slider: one number for every effect's debug view, so a view is one move in the
@@ -577,6 +593,14 @@ namespace
         case kFogPatches:     snprintf(out, cap, "%.0f", s.fog.patchiness * 100.0f); break;
         case kFogWind:        snprintf(out, cap, "%.0f", s.fog.windSpeed * 10.0f); break;   // tenths of a yard a second
         case kFogWindDir:     snprintf(out, cap, "%.0f", fmodf(fmodf(s.fog.windDeg, 360.0f) + 360.0f, 360.0f)); break;
+        case kWaterSplit:        snprintf(out, cap, "%d", s.water.splitColour ? 1 : 0); break;
+        case kWaterSeaR:         snprintf(out, cap, "%d", static_cast<int>((s.water.seaColour >> 16) & 0xFF)); break;
+        case kWaterSeaG:         snprintf(out, cap, "%d", static_cast<int>((s.water.seaColour >> 8) & 0xFF)); break;
+        case kWaterSeaB:         snprintf(out, cap, "%d", static_cast<int>(s.water.seaColour & 0xFF)); break;
+        case kWaterLakeR:        snprintf(out, cap, "%d", static_cast<int>((s.water.lakeColour >> 16) & 0xFF)); break;
+        case kWaterLakeG:        snprintf(out, cap, "%d", static_cast<int>((s.water.lakeColour >> 8) & 0xFF)); break;
+        case kWaterLakeB:        snprintf(out, cap, "%d", static_cast<int>(s.water.lakeColour & 0xFF)); break;
+        case kNightKeepSpells:   snprintf(out, cap, "%.0f", s.night.keepSpells); break;   // percent already
         }
     }
 
@@ -700,6 +724,11 @@ namespace
         if (c[kLampGlow].seen)       s.lamps.strength = Clamp(c[kLampGlow].value, 0.0f, 100.0f);
         if (c[kLampDistance].seen)   s.lamps.fogReach = Clamp(c[kLampDistance].value * 0.01f, 0.5f, 4.0f);
         if (c[kNightDarkness].seen)  s.night.darkness = Clamp(c[kNightDarkness].value * 0.01f, 0.0f, 0.9f);
+        if (c[kNightKeepSpells].seen)
+        {
+            s.night.keepSpells = Clamp(c[kNightKeepSpells].value, 0.0f, 100.0f);
+            s.spellabove.enabled = s.night.keepSpells > 0.0f;
+        }
         if (c[kMoonlight].seen)      s.night.tint     = Clamp(c[kMoonlight].value * 0.01f, 0.0f, 1.0f);
         if (c[kDaySaturation].seen)  s.colour.day     = Clamp(c[kDaySaturation].value, 0.0f, 200.0f);
         if (c[kNightSaturation].seen) s.colour.night  = Clamp(c[kNightSaturation].value, 0.0f, 200.0f);
@@ -708,6 +737,20 @@ namespace
         if (c[kZoneSaturation].seen)  s.water.zoneSaturation = Clamp(c[kZoneSaturation].value * 0.01f, 0.0f, 3.0f);
         if (c[kRiseFrom].seen)        s.sunShadows.riseFrom = Clamp(c[kRiseFrom].value, 0.0f, 60.0f);
         if (c[kHighest].seen)         s.sunShadows.highest = Clamp(c[kHighest].value, 10.0f, 89.0f);
+        // Independent water colours (2026-12-22): the checkbox and the six RGB sliders in the Water tab ([water]).
+        if (c[kWaterSplit].seen)        s.water.splitColour = c[kWaterSplit].value != 0.0f;
+        if (c[kWaterSeaR].seen)
+            s.water.seaColour = (s.water.seaColour & 0x00FFFFu) | (static_cast<DWORD>(Clamp(c[kWaterSeaR].value, 0.0f, 255.0f) + 0.5f) << 16);
+        if (c[kWaterSeaG].seen)
+            s.water.seaColour = (s.water.seaColour & 0xFF00FFu) | (static_cast<DWORD>(Clamp(c[kWaterSeaG].value, 0.0f, 255.0f) + 0.5f) << 8);
+        if (c[kWaterSeaB].seen)
+            s.water.seaColour = (s.water.seaColour & 0xFFFF00u) | static_cast<DWORD>(Clamp(c[kWaterSeaB].value, 0.0f, 255.0f) + 0.5f);
+        if (c[kWaterLakeR].seen)
+            s.water.lakeColour = (s.water.lakeColour & 0x00FFFFu) | (static_cast<DWORD>(Clamp(c[kWaterLakeR].value, 0.0f, 255.0f) + 0.5f) << 16);
+        if (c[kWaterLakeG].seen)
+            s.water.lakeColour = (s.water.lakeColour & 0xFF00FFu) | (static_cast<DWORD>(Clamp(c[kWaterLakeG].value, 0.0f, 255.0f) + 0.5f) << 8);
+        if (c[kWaterLakeB].seen)
+            s.water.lakeColour = (s.water.lakeColour & 0xFFFF00u) | static_cast<DWORD>(Clamp(c[kWaterLakeB].value, 0.0f, 255.0f) + 0.5f);
         if (c[kColour].seen)         s.colour.enabled = c[kColour].value != 0.0f;
         if (c[kFog].seen)            s.fog.enabled    = c[kFog].value != 0.0f;
         if (c[kFogDensity].seen)     s.fog.density    = Clamp(c[kFogDensity].value * 0.0001f, 0.0f, 0.1f);
