@@ -108,6 +108,8 @@ namespace
         IDirect3DQuery9* end[kBenchSections]   = {};
         IDirect3DQuery9* freq = nullptr;
         bool issued[kBenchSections] = {};
+        bool open[kBenchSections] = {};         // a section begun and not yet ended this frame
+        bool dup[kBenchSections] = {};          // a second begin of the same section this frame: left untimed
         bool used = false;                      // issued this round, so there is something to read
         bool measured = false;                  // issued inside a step's measure window
         bool flMeasured = false;                // issued while the frame log ran
@@ -479,7 +481,7 @@ bool BenchFrame(IDirect3DDevice9* dev, double frameSeconds)
     if (next.freq)
         Collect(next);
     for (int s = 0; s < kBenchSections; ++s)
-        next.issued[s] = false;
+        next.issued[s] = next.open[s] = next.dup[s] = false;
     next.used = next.measured = next.flMeasured = false;
     if (!g_running)
         return false;
@@ -577,6 +579,14 @@ void BenchSectionBegin(IDirect3DDevice9* dev, BenchSection s)
     g_cpuStart[s] = Now();
     g_secTick[s] = __rdtsc();
     FrameQueries& f = g_q[g_slot];
+    // A section begun twice in one frame (the water's passes run again at a later batch of chunks): only the first
+    // pair is timed; a D3D9 query cannot be issued again before it has been read.
+    if (f.issued[s] || f.open[s])
+    {
+        f.dup[s] = true;
+        return;
+    }
+    f.open[s] = true;
     if (f.begin[s])
         f.begin[s]->lpVtbl->Issue(f.begin[s], D3DISSUE_END);
 }
@@ -598,6 +608,14 @@ void BenchSectionEnd(IDirect3DDevice9* dev, BenchSection s, bool drew)
     if (g_flOn)
         g_flCpuSum[s] += now - g_cpuStart[s];
     FrameQueries& f = g_q[g_slot];
+    if (f.dup[s])
+    {
+        f.dup[s] = false;
+        return;
+    }
+    if (!f.open[s])
+        return;
+    f.open[s] = false;
     if (f.end[s])
     {
         f.end[s]->lpVtbl->Issue(f.end[s], D3DISSUE_END);
@@ -711,10 +729,17 @@ namespace
                     g_flGpuRan[kBenchMapNear], g_flGpuRan[kBenchMapNearLeaf], g_flGpuRan[kBenchMapUnits]);
             }
             if (g_flGpuFrames && g_flGpuRan[kBenchWaterSpan])
+            {
+                const double wf = 1.0 / g_flGpuFrames;
                 Log("framelog: the water on the GPU a frame: %.2f ms for its copies and the wet sand, %.2f ms from its "
                     "first chunk to the world's end, the game's draws in that span included (drawn in %u of the frames)",
-                    g_flGpuSum[kBenchWaterPrep] / g_flGpuFrames, g_flGpuSum[kBenchWaterSpan] / g_flGpuFrames,
-                    g_flGpuRan[kBenchWaterSpan]);
+                    g_flGpuSum[kBenchWaterPrep] * wf, g_flGpuSum[kBenchWaterSpan] * wf, g_flGpuRan[kBenchWaterSpan]);
+                Log("framelog: the water's own GPU a frame: %.2f ms the depth copy, %.2f ms the screen copies, %.2f ms "
+                    "the wet sand; %.2f ms the classifying and sand passes, %.2f ms the surface, %.2f ms the bodies "
+                    "(drawn in %u of the frames)", g_flGpuSum[kBenchWaterUnder] * wf, g_flGpuSum[kBenchWaterScene] * wf,
+                    g_flGpuSum[kBenchWaterWet] * wf, g_flGpuSum[kBenchWaterSand] * wf, g_flGpuSum[kBenchWaterSurface] * wf,
+                    g_flGpuSum[kBenchWaterBody] * wf, g_flGpuRan[kBenchWaterSurface]);
+            }
             if (!g_flGpuFrames)
                 Log("framelog: no GPU times: no timestamp queries came back");
         }
@@ -785,7 +810,8 @@ void FrameLogFrame(double frameSeconds)
         CalibrateEnd();
         ShadowTiming(false);
         FrameLogReport();
-        CVarsNotice("Frame log done. The results are in Logs\\comfyatmos.log.");
+        // No chat line here: the frame log also runs on its own while the player swims (comfyatmos.cpp), and
+        // the report is in Logs\comfyatmos.log.
     }
 }
 

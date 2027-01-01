@@ -22,6 +22,12 @@ bool WaterWanted();   // the foam draws this frame
 void WaterBeforeDraw(IDirect3DDevice9* dev, const WaterChunk& c);
 // Whether the client's own draw of the chunk is left out this frame: our pass covers it entirely (see water.cpp).
 bool WaterHidesGame();
+// The camera is under the water's surface (the map's water): our pass draws nothing then (the shader clips at the
+// surface's plane), and the game's own water is left to be drawn (WaterHidesGame).
+bool WaterCameraUnder();
+// The local player is in the water (a river or the sea, or a building's water such as Stormwind's canals): the
+// frame log starts by itself while swimming.
+bool WaterPlayerIn();
 // Whether the liquid texture bound at stage 0 is water's: blue or grey, not lava's red or slime's green.
 // Read once a texture, from its smallest level.
 bool WaterTextureIsWater(IDirect3DDevice9* dev);

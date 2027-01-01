@@ -58,6 +58,7 @@
 #include "depth.h"
 #include "lampglow.h"
 #include "lamps.h"
+#include "spelllight.h"
 #include "beacon.h"
 #include "shadow.h"
 #include "sun.h"
@@ -211,6 +212,7 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
     IDirect3DStateBlock9*   g_sb = nullptr;
     bool                    g_failed  = false;
     bool                    g_logNext = false;
+    bool                    g_nightDarkDrawn = false;   // this call drew Night Darkness over the world
 
     template <typename T> void SafeRelease(T*& p)
     {
@@ -402,7 +404,7 @@ static bool LampsOn()
 bool LampGlowActive()
 {
     const NightSettings& n = g_cfg.night;
-    return !g_failed && (LampsOn() || n.darkness > 0.0f || n.tint > 0.0f) && VolumeLightActive();
+    return !g_failed && (LampsOn() || n.darkness > 0.0f || n.tint > 0.0f || SpellLightActive()) && VolumeLightActive();
 }
 
 bool LampGlowWantsLights()
@@ -476,6 +478,7 @@ namespace
 
 bool LampGlowDraw(IDirect3DDevice9* dev)
 {
+    g_nightDarkDrawn = false;
     const bool logThis = g_logNext;
     g_logNext = false;
     if (!LampGlowActive() || (g_cfg.shadow.debugSkip & 16))
@@ -521,6 +524,10 @@ bool LampGlowDraw(IDirect3DDevice9* dev)
             L.fill = true;
         }
     }
+    // The spells' own lights (spelllight.cpp): Shadow Bolt's hand and bolt, Drain Life's beam. They come after
+    // the lamps, and carry their own colour and reach.
+    if (found < kLampsMax)
+        found += SpellLightGather(cam, lights + found, kLampsMax - found);
     // The night's darkness, drawn in the pass that lights surfaces. Not in a debug view: those show one part
     // alone, over black.
     float darkWorld[3] = { 1.0f, 1.0f, 1.0f }, darkSky[3] = { 1.0f, 1.0f, 1.0f };
@@ -567,16 +574,31 @@ bool LampGlowDraw(IDirect3DDevice9* dev)
         // torch or a brazier stayed dark. A model near one of them is lit by both. Fires and lamps each have a
         // share (Torch Light, Lantern Light): at full strength the fires were too bright, and a camp's torches
         // outshone the lampposts beside it.
-        const float share = L.fire ? l.torchLight : l.lanternLight;
-        const float k = gain * l.density * v * share, ks = sgain * (v < 1.0f ? v : 1.0f) * share;
-        glows[i]  = (k > 0.0f || l.debug) && !L.fill;
-        shines[i] = ks > 0.0f && l.surface > 0.0f;
+        // A spell light (kind 2) carries its own final colours and is not scaled by the lamp dials or by day.
         pos[i * 4 + 0] = L.pos[0]; pos[i * 4 + 1] = L.pos[1]; pos[i * 4 + 2] = L.pos[2];
         pos[i * 4 + 3] = 1.0f / (L.reach * L.reach);
-        for (int c = 0; c < 3; ++c)
+        if (L.kind == 2)
         {
-            col[i * 4 + c]  = L.colour[c] * k;
-            scol[i * 4 + c] = L.colour[c] * ks;
+            const float fv = v < 1.0f ? v : 1.0f;
+            glows[i]  = (L.colour[0] + L.colour[1] + L.colour[2]) > 0.0f && !L.fill;
+            shines[i] = (L.scolour[0] + L.scolour[1] + L.scolour[2]) > 0.0f;
+            for (int c = 0; c < 3; ++c)
+            {
+                col[i * 4 + c]  = L.colour[c] * v;
+                scol[i * 4 + c] = L.scolour[c] * fv;
+            }
+        }
+        else
+        {
+            const float share = L.fire ? l.torchLight : l.lanternLight;
+            const float k = gain * l.density * v * share, ks = sgain * (v < 1.0f ? v : 1.0f) * share;
+            glows[i]  = (k > 0.0f || l.debug) && !L.fill;
+            shines[i] = ks > 0.0f && l.surface > 0.0f;
+            for (int c = 0; c < 3; ++c)
+            {
+                col[i * 4 + c]  = L.colour[c] * k;
+                scol[i * 4 + c] = L.colour[c] * ks;
+            }
         }
         col[i * 4 + 3] = scol[i * 4 + 3] = 0.0f;
     }
@@ -684,8 +706,9 @@ bool LampGlowDraw(IDirect3DDevice9* dev)
             haveFog ? "" : "(none) ", fogStart, fogEnd, fogDensity, g_cfg.fog.lampMist);
         for (int i = 0; i < found && i < 40; ++i)
             Log("lampglow:   %s %s %6.1f yd  camera-relative (%.1f %.1f %.1f)  colour (%.2f %.2f %.2f)  reach %.1f  "
-                "fog %.2f, mist x%.2f", lights[i].kind ? "sprite" : "light ",
-                lights[i].fill ? "floor" : lights[i].fire ? "fire" : "lamp", lights[i].dist, lights[i].pos[0],
+                "fog %.2f, mist x%.2f", lights[i].kind == 2 ? "spell " : lights[i].kind ? "sprite" : "light ",
+                lights[i].kind == 2 ? "spell" : lights[i].fill ? "floor" : lights[i].fire ? "fire" : "lamp",
+                lights[i].dist, lights[i].pos[0],
                 lights[i].pos[1], lights[i].pos[2], lights[i].colour[0], lights[i].colour[1], lights[i].colour[2],
                 lights[i].reach, vis[i], mist[i]);
     }
@@ -841,6 +864,7 @@ bool LampGlowDraw(IDirect3DDevice9* dev)
         d->SetRenderState(dev, D3DRS_SRCBLEND,         D3DBLEND_DESTCOLOR);
         d->SetRenderState(dev, D3DRS_DESTBLEND,        D3DBLEND_SRCALPHA);
         drawLayer(surfL, dark || l.debug, g_psSurf, scol);
+        g_nightDarkDrawn = dark;
     }
     if (l.debug != 3 && (glowing || l.debug))
     {
@@ -940,6 +964,7 @@ bool LampGlowDraw(IDirect3DDevice9* dev)
 // Before a Reset, and when the client makes a new device: the shaders too, so a new device gets its own.
 void LampGlowReset()
 {
+    g_nightDarkDrawn = false;
     SafeRelease(g_sb);
     SafeRelease(g_vs);
     for (int v = 0; v < kVariants; ++v)
@@ -954,6 +979,11 @@ void LampGlowReset()
 void LampGlowProbe()
 {
     g_logNext = true;
+}
+
+bool LampGlowNightDarkened()
+{
+    return g_nightDarkDrawn;
 }
 
 // The shaders this pass compiles, as it compiles them, for the cache's worker (shadercache.cpp, 2026-10-06):

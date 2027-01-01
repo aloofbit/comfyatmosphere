@@ -167,7 +167,7 @@ float2 SwellSlope(float2 p, float t, float inv)
     return g;
 }
 struct O { float4 pos : POSITION; float3 rel : TEXCOORD0; float amp : TEXCOORD1; float gd : TEXCOORD2;
-           float z0 : TEXCOORD3; float2 cell : TEXCOORD4; };
+           float z0 : TEXCOORD3; float2 cell : TEXCOORD4; float sea : TEXCOORD5; };
 // uv.y is the water's depth at the vertex, from the map files: 0.0549 at 8.1 yards and 0.1176 at 17.4 in the
 // probe, depth / 148, at sea. Not in a river or a lake (2026-10-11): there uv.y is 1 from about 3 yards of water
 // on, whatever the depth (a debug view of its ratio to the depth copy's, in Ashenvale). It read as 148 yards, and
@@ -227,6 +227,7 @@ O main(float3 p : POSITION, float2 uv : TEXCOORD0)
     o.gd  = city ? 3.0 : mapDepth;   // the water's depth at the vertex, as the map files give it
     o.z0  = rel.z;          // the flat water's height, camera-relative, before the swell lifts it
     o.cell = p.xy;          // in the chunk: 0 to -33.3 yards, rows along -x, columns along -y
+    o.sea = city ? 1.0 : seaP;   // 1 on the sea, 0 on a lake, a pond or a river (independent water colours)
     return o;
 }
 )HLSL";
@@ -274,6 +275,10 @@ float4 gI2   : register(c207);
 float4 gI3   : register(c208);
 float4 gBright : register(c209);   // the water's brightness (Water Brightness); y the drawn wake's foam (Wake Foam);
                                    // z the foam round objects (Object Foam), w how far out it reaches (yards)
+float4 gLakeDeep : register(c112); // independent water colours (2026-12-22): rgb the lake's deep colour (Lake
+                                   // Colour); w 1 when [water] splitColour is on (above the mod's other passes,
+                                   // which end at c71, and below the water's own c120)
+float4 gLakeAbs  : register(c113); // what the water absorbs a yard for the lake's colour, by channel
 float4 gCells : register(c210);    // the chunk's wet cells: 8 bits a row, two rows in each (FullGridDraw)
 float4 gWake : register(c202);     // trails in use, the wake's strength, 1 with the swash, its height (yards)
 float4 gFT   : register(c169);     // 1 with the foam texture, 1 / its size in yards, its strength; the edge line
@@ -295,6 +300,12 @@ float4 gLh   : register(c222);     // the nearest lighthouse's lamp, camera-rela
 float4 gRain : register(c223);     // the rain: how hard it rains, 0..1 (from the game's own rain draws); Rain on Water;
                                    // zw the nearest lighthouse's beam's way across the ground, as long as the beam
                                    // (yards), 10000 longer with a second beam
+float4 gTrailR : register(c114);   // each wake trail's reach from its head, in yards, the CPU's bound: the farthest
+                                   // of its points plus the wake's own reach (the wake loop's first cull, 2026-12-26)
+// DIAGNOSTIC ([water] probeMask, measuring only; 0 in normal use): a value over 0.5 skips one part of the shader.
+// Only these parts: any more conditions and ps_3_0 runs out of temp registers and the shader will not compile.
+float4 gTest1 : register(c115);    // x the wake, y the rain's rings, z the foam round objects, w the soft noise
+float4 gTest2 : register(c116);    // x the rings, y the parts, z the waves' normal, w the colour and reflection
 
 // The camera-relative point the depth under the water shows at a place on the screen: the bed, or what
 // stands on it.
@@ -455,7 +466,7 @@ float3 FlatNormal(float3 rel, float z0)
 }
 
 float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2, float z0 : TEXCOORD3,
-            float2 cell : TEXCOORD4, float2 vpos : VPOS) : COLOR
+            float2 cell : TEXCOORD4, float sea : TEXCOORD5, float2 vpos : VPOS) : COLOR
 {
     // Seen from under the water: no foam. Under the flat water, not under the surface (2026-10-07): from 15 yards
     // out a wave may stand higher than a swimmer's camera, seen from the front, and was dropped (clip(-rel.z)).
@@ -590,9 +601,14 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     float  wakeFoam  = 0.0;
     float  part      = 0.0;   // the drawn foam parted along a path through it: 1 clear (2026-10-05, the owner)
     // Not on a pixel this draw drops (2026-10-11): the sand part ran it over all the open water.
-    const int trails = keep >= 0.0 ? (int)gWake.x : 0;
-    [loop] for (int wi = 0; wi < trails; ++wi)
+    // Unrolled (2026-12-26, the frame rate): ps_3_0 has no relative addressing of the constants, so gTrail[wi * 8 + wj]
+    // under a loop index cost a 32-way compare-and-select for every point read, 90 instructions a segment. With the
+    // loops unrolled the index is a constant and the points are read straight from their registers.
+    const int trails = keep >= 0.0 && gWake.y > 0.0 && gTest1.x < 0.5 ? (int)gWake.x : 0;
+    [unroll] for (int wi = 0; wi < 4; ++wi)
     {
+        if (wi >= trails)
+            break;
         // Far from the trail's maker, nothing: a trail is at most some 5 yards long and its arms reach 2 out.
         // A ship's trail (2026-10-06, the owner) is a body's at sc times the size and sc times as slow: its head's
         // age holds -sc.
@@ -600,12 +616,15 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
         float  sc   = head.w < 0.0 ? -head.w : 1.0;
         float  deep = sc > 1.5 ? head.z : 1.0;   // a ship's: its head's height is not needed, as it floats
         float2 headOff = rel.xy - head.xy;
-        [branch] if (dot(headOff, headOff) > 18.0 * 18.0 * sc * sc)
+        // Past the trail's reach from its head (gTrailR, from the CPU: its points plus the arms' and the bubbles'
+        // own reach) nothing of it shows: 18 yards x its size was a quarter of the screen at a swimmer's camera
+        // height (2026-12-26, the frame rate).
+        [branch] if (dot(headOff, headOff) > gTrailR[wi] * gTrailR[wi])
             continue;
         float  bestLat = 1e6, bestS = 0.0, bestAge = 1e6, bestSub = 0.0;
         float2 bestDir = 0.0;
         float  sAcc = 0.0;
-        [loop] for (int wj = 0; wj < 7; ++wj)
+        [unroll] for (int wj = 0; wj < 7; ++wj)
         {
             float4 a = gTrail[wi * 8 + wj], b = gTrail[wi * 8 + wj + 1];
             if (b.w < 0.0)
@@ -661,7 +680,7 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     // sizes, the more cells firing the harder it rains. As light only, into the wake's slope, so the glint and the
     // sky in the water break up and the light follows them. Each ring stays inside its cell, so one cell is read a
     // size. Faded out from 25 to 45 yards, where a ring is smaller than a pixel.
-    [branch] if (gRain.x > 0.0 && gRain.y > 0.0 && dist < 45.0 && !onBody && keep >= 0.0)
+    [branch] if (gRain.x > 0.0 && gRain.y > 0.0 && dist < 45.0 && !onBody && keep >= 0.0 && gTest1.y < 0.5)
     {
         float2 A4 = rel.xy + gCam.xy;
         float  rainK = gRain.y * (1.0 - smoothstep(25.0, 45.0, dist));
@@ -721,14 +740,17 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     // Not on a pixel this draw drops and that lies over 1.2 yards deep (2026-10-11): the sand part ran it over all the
     // open water. A pixel it keeps lies at most 0.15 yards deep, and its neighbours, which fwidth reads, are read.
     // The body itself is kept: the foam below cuts the same field (foamN).
+    // The swell's slope (2026-12-26, the frame rate): worked out once here, where the foam's edge width needs it,
+    // and used again below for the foam's place and the waves' facing. It was worked out twice with the same
+    // arguments, and the two calls were a quarter of the water's shader on the GPU.
+    float2 swS = 0.0;
     float  foamAA;
     float  f0 = 0.0;
     [branch] if (dist < 100.0 && (keep >= 0.0 || depth < 1.2))
     {
-        float2 swS0 = 0.0;
         [branch] if (amp > 0.0)
-            swS0 = amp * SwellSlope(rel.xy + gCam.xy, gScr.z, gWave.x);
-        f0 = FoamField((rel.xy + gCam.xy + swS0 * 1.5) * gFD.y, t, LodAt(ypp, gFD.y * 0.125));
+            swS = amp * SwellSlope(rel.xy + gCam.xy, gScr.z, gWave.x);
+        f0 = FoamField((rel.xy + gCam.xy + swS * 1.5) * gFD.y, t, LodAt(ypp, gFD.y * 0.125));
     }
     foamAA = max(fwidth(f0) * 0.75, 0.015);
     [branch] if (keep < 0.0)
@@ -747,7 +769,7 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     // across the water, put on the screen through the surface's own change across a pixel (pxX, pxY), taken outside
     // the branch; an eighth of the screen at most.
     float objF = 0.0;
-    [branch] if (gFD.x > 0.5 && gBright.z > 0.0 && gFog.w > 0.5 && !farSlice && !onBody && dist < 60.0)
+    [branch] if (gFD.x > 0.5 && gBright.z > 0.0 && gFog.w > 0.5 && !farSlice && !onBody && dist < 60.0 && gTest1.z < 0.5)
     {
         float2 ax = pxX * gBright.w, ay = pxY * gBright.w;
         const float pxK = min(1.0, 0.125 / gScr.y / max(max(length(ax), length(ay)), 1e-4));
@@ -796,13 +818,23 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     // half yard, where it is; each stays there, grows over the first fifth of its life and then shrinks and fades out, so a body moving
     // leaves a trail of them and one standing still parts nothing. In the swash too: there the feet are over the
     // flat water and no wake trail starts. A following disc and a channel along the wake's path came first.
-    [loop] for (int pi = 0; pi < 8; ++pi)
+    // Unrolled (2026-12-26, the frame rate): gPart[pi] under a loop index cost an 8-way select a particle.
+    const int parts = gTest2.y < 0.5 ? 8 : 0;
+    [unroll] for (int pi = 0; pi < 8; ++pi)
     {
+        if (pi >= parts)
+            break;
         float4 pp = gPart[pi];
         if (pp.w < 0.0)
             break;
         float  ph = saturate(pp.w);
         float2 po = rel.xy - pp.xy;
+        float  pz = rel.z - pp.z;
+        // A particle is at most 0.56 yards across and only shows from a yard under the water to two above it
+        // (below): past that it adds nothing, and the loop skips it before its smoothsteps (2026-12-26, the frame
+        // rate: a swimmer keeps all eight going, and every water pixel walked through all eight).
+        [branch] if (dot(po, po) > 0.3136 || pz <= -1.0 || pz >= 2.0)
+            continue;
         // Its life (the owner): born at size 0, it grows to 0.55 yards (0.7 until the owner asked smaller) over the first tenth of its life, then shrinks
         // and fades out together to nothing. A trail of them opens just behind the body and narrows behind it into
         // a V. Its edge stays clean at any size.
@@ -810,7 +842,6 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
         float  shrink = 1.0 - smoothstep(0.1, 1.0, ph);
         float  pr = 0.55 * grow * shrink + 0.01;
         float  pd = length(po);
-        float  pz = rel.z - pp.z;
         part = max(part, (1.0 - smoothstep(pr * 0.55, pr, pd)) * shrink * (pz > -1.0 && pz < 2.0 ? 1.0 : 0.0));
     }
 
@@ -885,11 +916,7 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     // pattern. No drift toward the shore: the shore's way changes from pixel to pixel, and a drift that grows
     // with time would tear the pattern apart.
     float2 gdir  = grad / max(length(grad), 1e-4);
-    // None where the swell is 0 (2026-10-11, the frame rate): Wave Height 0, a lake without Lake Waves, the open sea
-    // past 220 yards.
-    float2 swS   = 0.0;
-    [branch] if (amp > 0.0)
-        swS = amp * SwellSlope(rel.xy + gCam.xy, gScr.z, gWave.x);
+    // swS: the swell's slope, worked out above with the foam's edge width.
     float2 wp    = ((rel.xy + gCam.xy) + swS * 1.5) * gFoam.y;
     // The patches near the shore, the breaking shore waves and the whitecaps of 2026-10-02 drew from the texture
     // below (soft patches, with bubbles of cell edges in them). They did not fit the game's painted look and were
@@ -930,9 +957,13 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     // far from the camera across the water the furthest reaches (2026-10-11, the frame rate): a pixel past that has
     // no ring near it and skips the loop. Most of the water on the screen lies past it.
     const float ringN = fmod(gReach.w, 32.0), ringFar = floor(gReach.w / 32.0);
-    const int   rings = dot(rel.xy, rel.xy) < ringFar * ringFar ? (int)(ringN + 0.5) : 0;
-    [loop] for (int i = 0; i < rings; ++i)
+    // Unrolled (2026-12-26, the frame rate): as the wake's, a ring read under a loop index cost a 16-way select for
+    // gRing[i] and another for gRingD[i], for every ring the pixel passes, and 16 compares for each one it does not.
+    const int   rings = gTest2.x < 0.5 && dot(rel.xy, rel.xy) < ringFar * ringFar ? (int)(ringN + 0.5) : 0;
+    [unroll] for (int i = 0; i < 16; ++i)
     {
+        if (i >= rings)
+            break;
         float4 g   = gRing[i];
         // First a test of a few instructions: the radius is at most 0.3 + 0.0211 x g.w (age <= 2.6 s, g.w = age +
         // 8 x speed), plus 2.2 (below). Done after the ring's other terms, the loop cost 4 ms at 2560 x 1440.
@@ -1001,7 +1032,7 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     // The shore waves: up to 9 yards from the waterline and 3.5 yards deep, with a height, on the sea's share.
     const bool shoreZone = gSw2.x > 0.0 && seaK > 0.0 && reach > 0.1 && reach < 9.0 && depth < 3.5;
     float  soft = 0.5;
-    [branch] if (ring > 0.0 || lipZone || shoreZone)
+    [branch] if ((ring > 0.0 || lipZone || shoreZone) && gTest1.w < 0.5)
         soft = ValueNoise(wp * 0.25 + t * 0.07) * 0.5 + ValueNoise(wp * 0.6 - t * 0.05) * 0.3 +
                ValueNoise(wp * 1.7 + t * 0.1) * 0.2;
     ring = saturate(ring * gReach.y) * (0.3 + 0.7 * soft) * (depth > -0.05 ? 1.0 : 0.0);
@@ -1134,7 +1165,7 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
         // character's legs in Debug View 32): the depth copy gave the legs' depth there, as shallow as a beach.
         // And none within 1.5 pixels of a body's outline, any way (the owner: red specks round the arms and legs): there
         // the depth copy holds the body a pixel further than the mask.
-        const float2 under = gFog.w > 0.5 && !onBody ? tex2Dlod(sLeaves, float4(uv, 0, 0)).rb : float2(1.0, 0.0);
+        const float2 under = drawnS > 0.0 && gFog.w > 0.5 && !onBody ? tex2Dlod(sLeaves, float4(uv, 0, 0)).rb : float2(1.0, 0.0);
         drawnS *= under.x > 0.5 && under.y < 0.25 ? 1.0 : 0.0;
         [branch] if (drawnS > 0.0 && gFog.w > 0.5)
         {
@@ -1247,10 +1278,14 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     }
 )HLSL"
     R"HLSL(
+    [branch] if (gTest2.w > 0.5)
+        return float4(0.1, 0.2, 0.3, 1.0);   // DIAGNOSTIC: the colour and reflection left out
     float3 dir = rel / max(dist, 1e-3);
     // The waves calm with distance, each train by its length: far out a pixel covers many short ones.
-    float3 N   = WaveNormal(rel.xy + gCam.xy, t, gSky.w,
-                            swS + shoreSlope + ringSlope * gReach.y * 2.5 + wakeSlope, dist);
+    float3 N = float3(0.0, 0.0, 1.0);
+    [branch] if (gTest2.z < 0.5)
+        N = WaveNormal(rel.xy + gCam.xy, t, gSky.w,
+                       swS + shoreSlope + ringSlope * gReach.y * 2.5 + wakeSlope, dist);
     // What lies under, bent by the waves; not where that would take something in front of the water.
     float2 ruv = uv + N.xy * (gAbs.w * saturate(depth) / max(dist, 2.0)) * float2(1.0, -1.0);
     float  rr  = tex2Dlod(sUnder, float4(ruv, 0, 0)).r;
@@ -1283,16 +1318,27 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     // The extra stops growing after the first yard (2026-10-07): a creature well under the sea had three times its
     // water, its texture was lost, and it showed as one flat patch of the deep colour, paler than the sea round it.
     path = onBody ? max(path + 4.0 * gSw2.z * min(path, 1.0), gSw2.z) : path;   // Underwater Cover: 0.5 = x3 up to a yard, half a yard at least
-    float3 T    = exp(-gAbs.rgb * path);
+    // Independent water colours (2026-12-22): with [water] splitColour the sea takes gDeep and a lake, a pond or
+    // a river gLakeDeep (and each its own absorption), mixed by the sea factor the vertex shader passed on (1 on
+    // the sea, 0 on a lake; it runs smoothly across a chunk's edge between the two).
+    float3 deepC = gDeep.rgb;
+    float3 absC  = gAbs.rgb;
+    if (gLakeDeep.w > 0.5)
+    {
+        const float sl = saturate(sea);
+        deepC = lerp(gLakeDeep.rgb, gDeep.rgb, sl);
+        absC  = lerp(gLakeAbs.rgb, gAbs.rgb, sl);
+    }
+    float3 T    = exp(-absC * path);
     // Seen through it, the bed takes the water's hue, keeping its own brightness, more with every yard of water.
     // Filtering alone could not do it: orange sand has hardly any blue to keep, and under blue water it turned
     // olive green whatever the colour was set to (2026-10-02).
-    float3 tint = gDeep.rgb / max(dot(gDeep.rgb, float3(0.299, 0.587, 0.114)), 1e-3);
+    float3 tint = deepC / max(dot(deepC, float3(0.299, 0.587, 0.114)), 1e-3);
     float  lum  = dot(bed, float3(0.299, 0.587, 0.114));
     // Half of it even in the thinnest water at the very edge: the water has its colour right up to the foam line
     // (2026-10-02: clear at the edge, sandy water came between the blue and the line).
     bed = lerp(bed, lum * tint, 0.7 + 0.2 * (1.0 - exp(-2.5 * path)));
-    float3 body = bed * T + gDeep.rgb * (1.0 - T);
+    float3 body = bed * T + deepC * (1.0 - T);
     // The sky in it: more at a glancing look (Fresnel). The horizon is the game's fog colour.
     // The waves' facing leaned with the water's plane: -dot(N + Np - up, dir), with dot(Np, dir) = relN / dist.
     float  cosv = saturate(-dot(N, dir) + (rel.z - relN) / dist);
@@ -1314,11 +1360,20 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
         sky = lerp(lerp(gFogC.rgb, gGlow.rgb, saturate(R.z / 0.05 + 0.35)), gSky.rgb, saturate((R.z - 0.05) / 0.24));
     // The glint of the sun, or by night of the larger moon, and of the other moon (2026-10-03). Glint Size
     // widens both: the powers fall with its square, so a size of 2 spreads the glint twice as wide.
-    float  sd   = saturate(dot(R, gSun.xyz));
-    float  sd2  = saturate(dot(R, gMoon2.xyz));
     float  gp1  = 700.0 * gGlint.x, gp2 = 60.0 * gGlint.x;
-    float3 glint = gSunC.rgb * (gSun.w * (pow(sd, gp1) * 8.0 + pow(sd, gp2) * 0.25) +
-                                gMoon2.w * (pow(sd2, gp1) * 8.0 + pow(sd2, gp2) * 0.25));
+    float3 glint = 0.0;
+    // Each light's powers only when it has a glint to give (2026-12-26, the frame rate: the other moon's two ran by
+    // day, their strength 0, and the sun's at night).
+    [branch] if (gSun.w > 0.0)
+    {
+        const float sd = saturate(dot(R, gSun.xyz));
+        glint += gSunC.rgb * (gSun.w * (pow(sd, gp1) * 8.0 + pow(sd, gp2) * 0.25));
+    }
+    [branch] if (gMoon2.w > 0.0)
+    {
+        const float sd2 = saturate(dot(R, gMoon2.xyz));
+        glint += gSunC.rgb * (gMoon2.w * (pow(sd2, gp1) * 8.0 + pow(sd2, gp2) * 0.25));
+    }
     // The lighthouse's glitter (2026-10-05, the owner): the waves catching its lamp, a broken path of light across
     // the water toward you, as the moon's. Narrower than the moon's, warm, and less the further the lamp.
     [branch] if (gLh.w > 0.0)
@@ -1467,7 +1522,7 @@ float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2,
     const char* kBodyDepthPsHlsl = COMFY_BIT_AT_HLSL R"HLSL(
 float4 gCells : register(c210);    // the chunk's wet cells, as the water's shader
 float4 main(float3 rel : TEXCOORD0, float amp : TEXCOORD1, float gd : TEXCOORD2, float z0 : TEXCOORD3,
-            float2 cell : TEXCOORD4) : COLOR
+            float2 cell : TEXCOORD4, float sea : TEXCOORD5) : COLOR
 {
     const float2 rc   = clamp(floor(-cell * 0.24), 0.0, 7.0);
     const float  bits = rc.x < 1.5 ? gCells.x : rc.x < 3.5 ? gCells.y : rc.x < 5.5 ? gCells.z : gCells.w;
@@ -1741,6 +1796,9 @@ float4 main(float2 vpos : VPOS) : COLOR
     bool               g_copyOk = false;
     bool               g_copyFailLogged = false;
     float              g_psc[90 * 4];           // this frame's pixel constants: c120 to c209
+    float              g_trailR[4];             // each wake trail's reach from its head, in yards: c114 (2026-12-26)
+    float              g_splitDeep[4] = {};     // c112: the lake's deep colour with splitColour, w 1 = split on
+    float              g_splitAbs[4] = {};      // c113: what the water absorbs a yard for the lake's colour
 
     // The pass's frame state (2026-10-06). Until then each chunk set all of c120 to c223 and our five textures
     // with their sampler states, and took the textures off again after its draws: about 50 calls a chunk, and
@@ -2051,7 +2109,9 @@ float4 main(float2 vpos : VPOS) : COLOR
             g_sceneFmt = d.Format;
             Log("water: screen copy %p made, %ux%u, format %u", g_scene, d.Width, d.Height, static_cast<unsigned>(d.Format));
         }
+        BenchSectionBegin(dev, kBenchWaterScene);
         const HRESULT hr = dev->lpVtbl->StretchRect(dev, rt, nullptr, g_sceneSurf, nullptr, D3DTEXF_NONE);
+        BenchSectionEnd(dev, kBenchWaterScene, true);
         rt->lpVtbl->Release(rt);
         if (FAILED(hr))
         {
@@ -2105,10 +2165,12 @@ float4 main(float2 vpos : VPOS) : COLOR
         }
         // DXVK refuses a depth StretchRect inside a scene.
         auto* v = dev->lpVtbl;
+        BenchSectionBegin(dev, kBenchWaterUnder);
         const bool inScene = SUCCEEDED(v->EndScene(dev));
         const HRESULT hr = v->StretchRect(dev, cur, nullptr, g_underSurf, nullptr, D3DTEXF_NONE);
         if (inScene)
             v->BeginScene(dev);
+        BenchSectionEnd(dev, kBenchWaterUnder, true);
         cur->lpVtbl->Release(cur);
         if (FAILED(hr))
         {
@@ -2555,6 +2617,8 @@ float4 main(float2 vpos : VPOS) : COLOR
             int used = 0;
             const double now = Now();
             const float sc = g_cfg.water.shipWake;
+            for (int i = 0; i < kTrails; ++i)
+                g_trailR[i] = 0.0f;
             for (int pass = 0; pass < 2; ++pass)   // the ships' first, then the units'
             for (const Trail& tr : g_trails)
             {
@@ -2576,6 +2640,20 @@ float4 main(float2 vpos : VPOS) : COLOR
                     pt[3] = tr.ship && j == 0 ? -(std::max)(sc, 2.0f) : static_cast<float>(now - tr.pts[j].t);
                     if (tr.ship && j == 0)
                         pt[2] = g_cfg.water.shipWakeDepth;   // a ship's head carries its depth (see the shader)
+                }
+                // The trail's reach from its head, for the shader's first cull (2026-12-26, the frame rate): the
+                // farthest of its points, plus the arms' and the bubbles' own reach, 3.3 yards x its size. Past it
+                // the wake adds nothing (the arms' term is under e^-16, the bubbles' under e^-6 at 2.5 widths).
+                {
+                    const float* h0 = tr.pts.front().pos;
+                    float far2 = 0.0f;
+                    for (size_t j = 0; j < tr.pts.size() && j < static_cast<size_t>(kTrailPts); ++j)
+                    {
+                        const float dx = tr.pts[j].pos[0] - h0[0], dy = tr.pts[j].pos[1] - h0[1];
+                        far2 = (std::max)(far2, dx * dx + dy * dy);
+                    }
+                    const float sz = tr.ship ? (std::max)(sc, 2.0f) : 1.0f;
+                    g_trailR[used] = sqrtf(far2) + 3.3f * sz + 0.05f;
                 }
                 ++used;
             }
@@ -2711,6 +2789,29 @@ float4 main(float2 vpos : VPOS) : COLOR
             for (int i = 0; i < 3; ++i)
                 deep[i] = (std::min)(lt > 1e-4f ? target[i] * L / lt : target[i], 1.0f);
         }
+        // Independent water colours (2026-12-22, the owner): with [water] splitColour the sea takes seaColour and a
+        // lake, a pond or a river lakeColour (Sea Colour, Lake Colour) as its deep colour, in place of the sky's for
+        // the place and the hour above. Each RGB is kept at the brightness of the baseline deep colour (Water
+        // Saturation's sky colour, kRef's luminance) so the slider is a hue and not a brightness, and Water
+        // Brightness and the night (day) still apply. Each absorbs light after its own hue below.
+        float lakeDeep[3] = { deep[0], deep[1], deep[2] };
+        if (w.splitColour)
+        {
+            static const float kSplitRef[3] = { (kPalette[0][0] + kPalette[1][0]) * 0.5f,
+                                                (kPalette[0][1] + kPalette[1][1]) * 0.5f,
+                                                (kPalette[0][2] + kPalette[1][2]) * 0.5f };
+            const float Ls = luma(kSplitRef);
+            const auto fromRgb = [&](DWORD c, float out[3])
+            {
+                const float r[3] = { ((c >> 16) & 0xFF) / 255.0f, ((c >> 8) & 0xFF) / 255.0f, (c & 0xFF) / 255.0f };
+                const float lr = luma(r);
+                const float k = lr > 1e-4f ? Ls / lr : 0.0f;
+                for (int i = 0; i < 3; ++i)
+                    out[i] = (std::min)(r[i] * k, 1.0f);
+            };
+            fromRgb(w.seaColour, deep);
+            fromRgb(w.lakeColour, lakeDeep);
+        }
         // The sunset (2026-10-07): by how warm the glow is, red over blue, 0 for a white or a cool glow at noon, 1 at a
         // Stormwind dusk (C28A40), times [water] sunset and how low the sun is: the reflection grows with it (k[191]),
         // and shows the glow.
@@ -2732,6 +2833,15 @@ float4 main(float2 vpos : VPOS) : COLOR
         const float dmax = (std::max)((std::max)(deep[0], deep[1]), deep[2]) + 1e-4f;
         for (int i = 0; i < 3; ++i)
             k[176 + i] = (0.04f + 0.35f * (1.0f - deep[i] / dmax)) / w.clarity;
+        // Independent water colours: the lake's deep colour (already dimmed by the night) and its absorption.
+        g_splitDeep[0] = lakeDeep[0] * day;
+        g_splitDeep[1] = lakeDeep[1] * day;
+        g_splitDeep[2] = lakeDeep[2] * day;
+        g_splitDeep[3] = w.splitColour ? 1.0f : 0.0f;
+        const float lmax = (std::max)((std::max)(lakeDeep[0], lakeDeep[1]), lakeDeep[2]) + 1e-4f;
+        for (int i = 0; i < 3; ++i)
+            g_splitAbs[i] = (0.04f + 0.35f * (1.0f - lakeDeep[i] / lmax)) / w.clarity;
+        g_splitAbs[3] = 0.0f;
         // For the sun shadows' shade on the bed (2026-10-06): the fade of the channel the water lets through best, the
         // one that keeps the bed in view, so the shade stays in view as long as the bed does. Their own 0.25 a yard /
         // clarity took it some 2.5 times sooner; weighted by brightness it was still 3 times sooner at Water Colour 25
@@ -3365,6 +3475,7 @@ namespace
             d->SetRenderState(dev, D3DRS_STENCILENABLE, FALSE);
         const float quad[4][3] = { { -1.0f, -1.0f, 0.0f }, { -1.0f, 1.0f, 0.0f }, { 1.0f, -1.0f, 0.0f }, { 1.0f, 1.0f, 0.0f } };
         // First the sand, multiplied (scene x out); then the foam, blended over it.
+        BenchSectionBegin(dev, kBenchWaterWet);
         d->SetRenderState(dev, D3DRS_SRCBLEND, D3DBLEND_ZERO);
         d->SetRenderState(dev, D3DRS_DESTBLEND, D3DBLEND_SRCCOLOR);
         d->DrawPrimitiveUP(dev, D3DPT_TRIANGLESTRIP, 2, quad, sizeof(quad[0]));
@@ -3373,6 +3484,7 @@ namespace
         d->SetRenderState(dev, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
         d->SetRenderState(dev, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
         d->DrawPrimitiveUP(dev, D3DPT_TRIANGLESTRIP, 2, quad, sizeof(quad[0]));
+        BenchSectionEnd(dev, kBenchWaterWet, true);
         if (g_probeOn)
             WetProbe(dev, quad);
         g_wetSb->lpVtbl->Apply(g_wetSb);
@@ -3554,7 +3666,9 @@ namespace
 
 void WaterBeforeDraw(IDirect3DDevice9* dev, const WaterChunk& c)
 {
-    if (g_copied || !WaterWanted())
+    // The camera under the water's surface: our pass draws nothing (the shader clips at the plane) and the game's
+    // own water is left to be drawn (WaterHidesGame), so its copies and the wet sand are not made at all.
+    if (g_copied || !WaterWanted() || WaterCameraUnder())
         return;
     g_copied = true;
     if (!c.city)
@@ -3736,6 +3850,11 @@ namespace
         const float rain[4] = { g_rain, w.rain, way[0] * wl, way[1] * wl };
         memcpy(k + 103 * 4, rain, sizeof(rain));
         dev->lpVtbl->SetPixelShaderConstantF(dev, kPsReg, k, kFrameRegs);
+        dev->lpVtbl->SetPixelShaderConstantF(dev, 114, g_trailR, 1);   // c114: each wake trail's reach (2026-12-26)
+        // c112 and c113, the lakes' deep colour and absorption for independent water colours (2026-12-22): below the
+        // water's own c120, above the mod's other passes (c71), and the water's alone like the rest of the frame.
+        dev->lpVtbl->SetPixelShaderConstantF(dev, 112, g_splitDeep, 1);
+        dev->lpVtbl->SetPixelShaderConstantF(dev, 113, g_splitAbs, 1);
         auto note = [&](ChunkReg& r, UINT reg) { memcpy(r.v, k + (reg - kPsReg) * 4, sizeof(r.v)); r.known = true; };
         note(g_c167, kPsReg + 47);
         note(g_c168, kPsReg + 48);
@@ -4035,6 +4154,9 @@ void WaterAfterDraw(IDirect3DDevice9* dev, const WaterChunk& c, WaterDrawFn draw
         return;
     if (c.city)
         NoteCityWater(c);
+    // Under the water's surface nothing is queued: our pass would clip every pixel (WaterCameraUnder, above).
+    if (WaterCameraUnder())
+        return;
 
     auto* d = dev->lpVtbl;
     PendingChunk p;
@@ -4208,6 +4330,16 @@ void WaterFlush(IDirect3DDevice9* dev)
     }
     d->SetVertexShader(dev, g_vs);
     d->SetPixelShader(dev, (g_cfg.water.debugSkip & 16) && g_psFlat ? g_psFlat : g_ps);
+    {
+        // DIAGNOSTIC ([water] probeMask): the shader's parts to skip, as gTest1 and gTest2 (c115, c116).
+        // Bits: 1 object foam, 16 wake, 32 rain rings, 64 ripple rings, 128 soft noise, 256 foam parts,
+        // 1024 wave normal, 2048 colour and reflection. c114 is the wake trails' reach now (gTrailR).
+        const int pm = g_cfg.water.probeMask;
+        const float t1[4] = { (pm & 16) ? 1.0f : 0.0f, (pm & 32) ? 1.0f : 0.0f, (pm & 1) ? 1.0f : 0.0f, (pm & 128) ? 1.0f : 0.0f };
+        const float t2[4] = { (pm & 64) ? 1.0f : 0.0f, (pm & 256) ? 1.0f : 0.0f, (pm & 1024) ? 1.0f : 0.0f, (pm & 2048) ? 1.0f : 0.0f };
+        d->SetPixelShaderConstantF(dev, 115, t1, 1);
+        d->SetPixelShaderConstantF(dev, 116, t2, 1);
+    }
     // The frame's part: once, at the frame's first chunk (see g_frameSet).
     if (!g_frameSet)
         SetFrameState(dev);
@@ -4294,6 +4426,7 @@ void WaterFlush(IDirect3DDevice9* dev)
     };
     if (!(g_cfg.water.debugSkip & 1))
     {
+        BenchSectionBegin(dev, kBenchWaterSand);
         if (classify)
         {
             d->GetRenderState(dev, D3DRS_STENCILPASS, &oldPass);
@@ -4318,6 +4451,7 @@ void WaterFlush(IDirect3DDevice9* dev)
             d->SetRenderState(dev, D3DRS_STENCILREF, 0);
             d->SetRenderState(dev, D3DRS_STENCILMASK, bit);
         }
+        BenchSectionEnd(dev, kBenchWaterSand, true);
     }
     SetChunkReg(dev, kPsReg + 90, g_c210, kAllWet);
 
@@ -4336,6 +4470,8 @@ void WaterFlush(IDirect3DDevice9* dev)
         SetChunkReg(dev, kPsReg + 47, g_c167, mode);
         // The water part.
         if (!(g_cfg.water.debugSkip & 2))
+        {
+            BenchSectionBegin(dev, kBenchWaterSurface);
             for (const PendingChunk& p : g_pending)
             {
                 const float sw2[4] = { g_psc[192], g_psc[193], g_psc[194], p.c.city ? 1.0f : 0.0f };
@@ -4343,11 +4479,14 @@ void WaterFlush(IDirect3DDevice9* dev)
                 bind(p, true);
                 drawGame(p);
             }
+            BenchSectionEnd(dev, kBenchWaterSurface, true);
+        }
         // Once more on the bodies (the stencil's mark, bodymask.cpp), the water over a character's legs: skipped,
         // the game's own pale water showed there, and the legs under the water looked like a ghost (2026-10-02).
         // The depth test keeps it off what stands above the surface.
         if (skipBodies && !(g_cfg.water.debugSkip & 4))
         {
+            BenchSectionBegin(dev, kBenchWaterBody);
             d->SetRenderState(dev, D3DRS_STENCILFUNC, D3DCMP_NOTEQUAL);   // marked: a body or a model
             // Without depth writes (2026-10-06): with them, and the shader's clip(), the stencil was tested after the
             // shader ran, so the whole shader ran on every pixel of the chunk, about 3 ms a frame at the harbour.
@@ -4376,6 +4515,7 @@ void WaterFlush(IDirect3DDevice9* dev)
                 }
                 d->SetRenderState(dev, D3DRS_COLORWRITEENABLE, oldCw);
             }
+            BenchSectionEnd(dev, kBenchWaterBody, true);
         }
     }
 
@@ -5209,6 +5349,21 @@ namespace
                 rgb[ch] = Unpack565(c, ch);
             break;
         }
+        // The 16-bit formats with alpha, for the client's fixed-function water (2026-12-26).
+        case D3DFMT_A4R4G4B4:
+        {
+            uint16_t c;
+            memcpy(&c, p, 2);
+            rgb[0] = ((c >> 8) & 15) / 15.0f; rgb[1] = ((c >> 4) & 15) / 15.0f; rgb[2] = (c & 15) / 15.0f;
+            break;
+        }
+        case D3DFMT_A1R5G5B5: case D3DFMT_X1R5G5B5:
+        {
+            uint16_t c;
+            memcpy(&c, p, 2);
+            rgb[0] = ((c >> 10) & 31) / 31.0f; rgb[1] = ((c >> 5) & 31) / 31.0f; rgb[2] = (c & 31) / 31.0f;
+            break;
+        }
         default:
             ok = false;
         }
@@ -5386,13 +5541,33 @@ IDirect3DPixelShader9* WaterFlatShader(IDirect3DDevice9* dev, bool water)
     return shaders[i];
 }
 
+// The camera is under the water's surface (the map's water, a river or the sea): our pass draws nothing then, the
+// shader clips at the surface's plane, and the game's own surface seen from below is all there is.
+bool WaterCameraUnder()
+{
+    float cam[3], wz = 0.0f;
+    return ClientCamera(cam) && MapWaterHeight(cam[0], cam[1], wz) && cam[2] < wz;
+}
+
 bool WaterHidesGame()
 {
     const WaterSettings& w = g_cfg.water;
     if (!g_copyOk || !g_sceneOk || !WaterWanted() || w.surface <= 0.0f || w.swash <= 0.0f)
         return false;
-    float cam[3], wz = 0.0f;
-    return !(ClientCamera(cam) && MapWaterHeight(cam[0], cam[1], wz) && cam[2] < wz);
+    return !WaterCameraUnder();
+}
+
+// The local player is in the water (a river or the sea from the map, or a building's water such as Stormwind's
+// canals): the frame log starts by itself while swimming (comfyatmos.cpp, Present).
+bool WaterPlayerIn()
+{
+    float p[3];
+    if (!ClientPlayer(p))
+        return false;
+    float wz = 0.0f;
+    if (CityWaterAt(p[0], p[1], p[2], wz) || MapWaterHeight(p[0], p[1], wz))
+        return p[2] < wz - 0.15f && p[2] > wz - 3.0f;
+    return false;
 }
 
 IDirect3DTexture9* WaterUnderDepth()

@@ -135,6 +135,8 @@ float4 gW    : register(c17);       // follow, 1 / lowDepth, lowGround, water
 float4 gFg   : register(c18);       // the fog's phase anisotropy (Fog Toward the Sun), its glow along the horizon, the
                                     // water's horizon (the sine of its height from level, below negative), the sea's
                                     // height from the camera
+float4 gTyn   : register(c19);      // v17 (2027-01-01): the Tyndall shafts: added to 1 on the air's sun scattering
+                                    // where the line of sight is broken by shade (0 = plain scattering)
 
 // The patches at P (camera-relative): 1 on average; 0..2 at patchiness 1.
 float Patches(float3 P)
@@ -371,7 +373,15 @@ float4 main(float2 uv : TEXCOORD0, float2 vpos : VPOS) : COLOR
     }
     // Whatever slipped through, nothing but a plain number in 0..16 leaves here: a NaN fails both tests.
     // The same for the distance, which is capped where 16-bit floats still hold it.
-    float v     = sun * phase + sunF * phaseF;
+    // v17 (2027-01-01): the Tyndall effect ([volume] tyndall, comfyTyndall): the sun's shafts in the air. A
+    // line of sight broken by shade (a share in sun below 0.8) is a beam: its air's sun scattering is
+    // multiplied by 1 + gTyn.x (0 = the plain scattering, 100 % = kTyndallBoost times more). A line of sight
+    // in sun along its whole length is open air, not a beam: it keeps the plain value, so open sunlit air
+    // is not washed out. Additive, so tyndall 0 is exactly the plain march (the v15 look) everywhere. The
+    // shafts live in the world (the shadow map), so they show from every angle.
+    float share  = acc * gL.y;
+    float tynMul = 1.0 + gTyn.x * (1.0 - smoothstep(0.80, 0.98, share));
+    float v     = sun * tynMul * phase + sunF * phaseF;
     v   = (v >= 0.0) ? min(v, 15.9) : 0.0;   // capped, not zeroed: the glow round the sun can pass 16 (2026-10-08)
     amb = (amb >= 0.0 && amb < 16.0) ? amb : 0.0;
     T   = (T >= 0.0 && T <= 1.0) ? T : 1.0;
@@ -476,6 +486,8 @@ float4 gDisc0 : register(c8);       // the way to the sun (by night the larger m
 float4 gDisc1 : register(c9);       // the way to the other moon, 1 by night when known
 float4 gH    : register(c10);       // the sky's colour just over the horizon, at full brightness; w 1 when known
 float4 gW    : register(c11);       // the water's height from the camera (yards), 1 when known, 1 when sScene is bound
+float4 gP    : register(c12);       // x: 0 the whole composite, 1 the shade alone (the world through the fog and the
+                                    // sky's light on it), 2 the sun's light alone, added (spells.cpp, the spells held)
 float3 Tap(float2 base, float2 o, float2 f, float dist, inout float wsum)
 {
     float4 s  = tex2Dlod(sGlow, float4((base + o + 0.5) * gT.zw, 0, 0));
@@ -583,7 +595,10 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
     // made the thick fog on the far sea darker than the sky over it and the water under it.
     float  farV = raw > worldEnd ? 1.0 : smoothstep(300.0, 1000.0, dist);
     float3 skyA = lerp(gA.rgb, gH.rgb, farV * gH.w);
-    float3 rgb  = gC.rgb * m.r * lerp(1.0, tex2Dlod(sCover, float4(0.5, 0.5, 0, 0)).r, gC.a) + skyA * m.g;
+    float3 sunRgb = gC.rgb * m.r * lerp(1.0, tex2Dlod(sCover, float4(0.5, 0.5, 0, 0)).r, gC.a);
+    if (gP.x > 1.5)
+        return float4(sunRgb, 1.0);                                        // the sun's light alone, after the spells
+    float3 rgb  = (gP.x > 0.5 ? 0.0 : sunRgb) + skyA * m.g;
     // A crack: the colour beside it through the fog, or without the copy the fog's light alone.
     [branch] if (raw < rawIn)
         return float4(rgb + (gW.z > 0.5 ? T * tex2Dlod(sScene, float4(fillAt, 0, 0)).rgb : 0.0), 0.0);
@@ -617,6 +632,20 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
     int    g_histCur = 0;                     // which of the two holds the last result
     bool   g_histValid = false;
     unsigned  g_frameNo   = 0;                // counted at Present
+
+    // The composite in two parts (spells.cpp): at the world's end the shade alone (part 1), the world through the
+    // fog and the sky's light on it, so the game's held additive draws go on after it; later the sun's light alone
+    // (VolumeDrawLight), from what part 1 kept. 0: the whole composite at once, as before.
+    int g_part = 0;
+    struct LightPart
+    {
+        unsigned           frame = ~0u;
+        IDirect3DTexture9* glow  = nullptr;   // the march's result, after the temporal pass
+        IDirect3DTexture9* cover = nullptr;
+        IDirect3DTexture9* depth = nullptr;
+        float              kc[52] = {};
+        UINT               w = 0, h = 0;
+    } g_light;
     unsigned  g_histFrame = 0;                // the frame the last result was made in
     D3DMATRIX g_histVP = {};                  // ...its camera view-projection
     float     g_histCam[3] = {};              // ...and its camera position, world yards
@@ -1050,6 +1079,8 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
         ReleaseTarget(g_scene);
         g_sceneFailed = false;
         g_histValid = false;
+        g_light.frame = ~0u;
+        g_light.glow = g_light.cover = g_light.depth = nullptr;
         SafeRelease(g_sb);
     }
 
@@ -1364,6 +1395,9 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
 
     // The sun's light on the fog when the fog draws alone: [volume] strength 25 times maxIntensity 3.0.
     constexpr float kFogOnlyGain = 0.75f;
+    // v17 (2027-01-01): the Tyndall effect ([volume] tyndall, comfyTyndall, 0..300 %): the beams' gain over the
+    // plain air scattering at 100 %. The shader applies it only where the line of sight is broken by shade.
+    constexpr float kTyndallBoost = 10.0f;
     float g_fogSeaRel = -10000.0f, g_fogHorizon = 0.0f;   // the glows' sea height and horizon, for the probe
 
     bool FogOn()
@@ -1722,6 +1756,12 @@ bool VolumeDraw(IDirect3DDevice9* dev)
     g_fogSeaRel = seaRel; g_fogHorizon = horizon;
     const float fg[4] = { fs.toward, fs.horizonGlow, horizon, seaRel };
     d->SetPixelShaderConstantF(dev, 18, fg, 1);
+    // v17 (2027-01-01): the Tyndall shafts (c19): 0..3 x kTyndallBoost; 1 in debug views so they show the plain march.
+    {
+        const float tyn = (std::min)((std::max)(v.tyndall, 0.0f), 300.0f) * 0.01f;
+        const float tynC[4] = { v.debug ? 1.0f : tyn * kTyndallBoost, 0.0f, 0.0f, 0.0f };
+        d->SetPixelShaderConstantF(dev, 19, tynC, 1);
+    }
     d->SetTexture(dev, 3, reinterpret_cast<IDirect3DBaseTexture9*>(patches ? g_noise : nullptr));
     for (DWORD k = D3DSAMP_ADDRESSU; k <= D3DSAMP_ADDRESSW; ++k)
         d->SetSamplerState(dev, 3, static_cast<D3DSAMPLERSTATETYPE>(k), D3DTADDRESS_WRAP);
@@ -2052,6 +2092,7 @@ bool VolumeDraw(IDirect3DDevice9* dev)
         const bool scene = (!fogDebug || fogDebug == 3) && kc[45] > 0.5f && EnsureScene(dev, wd) &&
                            SUCCEEDED(d->StretchRect(dev, world, nullptr, g_scene.surf, nullptr, D3DTEXF_NONE));
         kc[46] = scene ? 1.0f : 0.0f;
+        kc[48] = g_part == 1 ? 1.0f : g_part == 2 ? 2.0f : 0.0f;
         d->SetTexture(dev, 3, reinterpret_cast<IDirect3DBaseTexture9*>(scene ? g_scene.tex : nullptr));
         d->SetSamplerState(dev, 3, D3DSAMP_ADDRESSU,  D3DTADDRESS_CLAMP);
         d->SetSamplerState(dev, 3, D3DSAMP_ADDRESSV,  D3DTADDRESS_CLAMP);
@@ -2059,11 +2100,21 @@ bool VolumeDraw(IDirect3DDevice9* dev)
         d->SetSamplerState(dev, 3, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
         d->SetSamplerState(dev, 3, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
         d->SetSamplerState(dev, 3, D3DSAMP_SRGBTEXTURE, 0);
-        d->SetPixelShaderConstantF(dev, 0, kc, 12);
+        d->SetPixelShaderConstantF(dev, 0, kc, 13);
         ClipQuad(dev, wd.Width, wd.Height);
         d->SetTexture(dev, 3, nullptr);
         d->SetTexture(dev, 1, nullptr);
         d->SetVertexShader(dev, nullptr);
+        if (g_part == 1)
+        {
+            g_light.frame = g_frameNo;
+            g_light.glow  = src->tex;
+            g_light.cover = cover;
+            g_light.depth = depth;
+            memcpy(g_light.kc, kc, sizeof(kc));
+            g_light.w = wd.Width;
+            g_light.h = wd.Height;
+        }
     }
 
     d->SetTexture(dev, 2, nullptr);
@@ -2113,6 +2164,97 @@ bool VolumeDraw(IDirect3DDevice9* dev)
         else
             Log("fog: off ([fog] enabled %d, density %.4f)", fs.enabled ? 1 : 0, fs.density);
     }
+    return true;
+}
+
+bool VolumeDrawShade(IDirect3DDevice9* dev)
+{
+    g_part = 1;
+    g_light.frame = ~0u;
+    const bool drawn = VolumeDraw(dev);
+    g_part = 0;
+    return drawn;
+}
+
+bool VolumeDrawLight(IDirect3DDevice9* dev)
+{
+    const LightPart& L = g_light;
+    if (L.frame != g_frameNo || !L.glow || !L.depth || (L.kc[24] <= 0.0f && L.kc[25] <= 0.0f && L.kc[26] <= 0.0f))
+        return false;
+    auto* d = dev->lpVtbl;
+    IDirect3DSurface9* target = nullptr;
+    d->GetRenderTarget(dev, 0, &target);
+    if (!target)
+        return false;
+    IDirect3DSurface9* oldDS = nullptr;
+    d->GetDepthStencilSurface(dev, &oldDS);
+    g_sb->lpVtbl->Capture(g_sb);
+    DWORD saved[kTouchedCount];
+    for (int i = 0; i < kTouchedCount; ++i)
+        d->GetRenderState(dev, kTouched[i], &saved[i]);
+    IDirect3DBaseTexture9*       oldTex0 = nullptr;
+    IDirect3DVertexShader9*      oldVS   = nullptr;
+    IDirect3DVertexDeclaration9* oldDecl = nullptr;
+    DWORD                        oldFVF  = 0;
+    d->GetTexture(dev, 0, &oldTex0);
+    d->GetVertexShader(dev, &oldVS);
+    d->GetVertexDeclaration(dev, &oldDecl);
+    d->GetFVF(dev, &oldFVF);
+
+    d->SetDepthStencilSurface(dev, nullptr);   // the scene's depth is read
+    d->SetRenderState(dev, D3DRS_ZENABLE,           D3DZB_FALSE);
+    d->SetRenderState(dev, D3DRS_ZWRITEENABLE,      FALSE);
+    d->SetRenderState(dev, D3DRS_ALPHATESTENABLE,   FALSE);
+    d->SetRenderState(dev, D3DRS_CULLMODE,          D3DCULL_NONE);
+    d->SetRenderState(dev, D3DRS_FOGENABLE,         FALSE);
+    d->SetRenderState(dev, D3DRS_STENCILENABLE,     FALSE);
+    d->SetRenderState(dev, D3DRS_SCISSORTESTENABLE, FALSE);
+    d->SetRenderState(dev, D3DRS_SRGBWRITEENABLE,   FALSE);
+    d->SetRenderState(dev, D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                   D3DCOLORWRITEENABLE_BLUE);
+    d->SetRenderState(dev, D3DRS_ALPHABLENDENABLE, TRUE);
+    d->SetRenderState(dev, D3DRS_SRCBLEND,         D3DBLEND_ONE);
+    d->SetRenderState(dev, D3DRS_DESTBLEND,        D3DBLEND_SRCALPHA);
+    d->SetRenderState(dev, D3DRS_BLENDOP,          D3DBLENDOP_ADD);
+    d->SetTexture(dev, 0, reinterpret_cast<IDirect3DBaseTexture9*>(L.glow));
+    d->SetTexture(dev, 1, reinterpret_cast<IDirect3DBaseTexture9*>(L.depth));
+    d->SetTexture(dev, 2, reinterpret_cast<IDirect3DBaseTexture9*>(L.cover));
+    d->SetTexture(dev, 3, nullptr);
+    for (DWORD st = 0; st < 3; ++st)
+    {
+        d->SetSamplerState(dev, st, D3DSAMP_ADDRESSU,  D3DTADDRESS_CLAMP);
+        d->SetSamplerState(dev, st, D3DSAMP_ADDRESSV,  D3DTADDRESS_CLAMP);
+        d->SetSamplerState(dev, st, D3DSAMP_MINFILTER, D3DTEXF_POINT);
+        d->SetSamplerState(dev, st, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+        d->SetSamplerState(dev, st, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+        d->SetSamplerState(dev, st, D3DSAMP_SRGBTEXTURE, 0);
+    }
+    float kc[52];
+    memcpy(kc, L.kc, sizeof(kc));
+    kc[46] = 0.0f;   // no screen copy
+    kc[48] = 2.0f;   // the sun's light alone
+    d->SetVertexShader(dev, g_vsMarch);
+    d->SetPixelShader(dev, g_psComp);
+    d->SetPixelShaderConstantF(dev, 0, kc, 13);
+    ClipQuad(dev, L.w, L.h);
+    for (DWORD st = 1; st < 4; ++st)
+        d->SetTexture(dev, st, nullptr);
+
+    for (int i = 0; i < kTouchedCount; ++i)
+        d->SetRenderState(dev, kTouched[i], saved[i]);
+    d->SetTexture(dev, 0, oldTex0);
+    d->SetVertexShader(dev, oldVS);
+    d->SetFVF(dev, oldFVF);
+    if (oldDecl)
+        d->SetVertexDeclaration(dev, oldDecl);
+    d->SetRenderTarget(dev, 0, target);
+    d->SetDepthStencilSurface(dev, oldDS);
+    g_sb->lpVtbl->Apply(g_sb);
+    SafeRelease(oldTex0);
+    SafeRelease(oldVS);
+    SafeRelease(oldDecl);
+    SafeRelease(oldDS);
+    target->lpVtbl->Release(target);
     return true;
 }
 
