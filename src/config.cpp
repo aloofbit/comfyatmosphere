@@ -284,6 +284,9 @@ void LoadSettings(const wchar_t* ini)
     s.water.sunset      = Clamp(GetF(kWater, L"sunset",    s.water.sunset,    ini), 0.0f, 3.0f);
     s.water.skyColor    = GetX(kWater, L"skyColor",  s.water.skyColor,  ini) & 0xFFFFFF;
     s.water.skyFromGame = GetB(kWater, L"skyFromGame", s.water.skyFromGame, ini);
+    s.water.splitColour = GetB(kWater, L"splitColour", s.water.splitColour, ini);
+    s.water.seaColour   = GetX(kWater, L"seaColour",  s.water.seaColour,  ini) & 0xFFFFFF;
+    s.water.lakeColour  = GetX(kWater, L"lakeColour", s.water.lakeColour, ini) & 0xFFFFFF;
     s.water.brightness  = Clamp(GetF(kWater, L"brightness", s.water.brightness, ini), 0.25f, 2.0f);
     s.water.glint       = Clamp(GetF(kWater, L"glint",     s.water.glint,     ini), 0.0f, 3.0f);
     s.water.moonGlint   = Clamp(GetF(kWater, L"moonGlint", s.water.moonGlint, ini), 0.0f, 3.0f);
@@ -311,6 +314,7 @@ void LoadSettings(const wchar_t* ini)
     s.water.trace       = Clamp(GetF(kWater, L"trace",     s.water.trace,     ini), 0.0f, 60.0f);
     s.water.debug       = GetI(kWater, L"debug", s.water.debug, ini);
     s.water.debugSkip   = GetI(kWater, L"debugSkip", s.water.debugSkip, ini);
+    s.water.probeMask   = GetI(kWater, L"probeMask", s.water.probeMask, ini);
     s.depth.enabled     = GetB(kDepth, L"enabled", s.depth.enabled, ini);
     s.depth.seeThrough  = GetB(kDepth, L"seeThrough", s.depth.seeThrough, ini);
     s.depth.seeThroughNear = Clamp(GetF(kDepth, L"seeThroughNear", s.depth.seeThroughNear, ini), 0.0f, 50.0f);
@@ -492,6 +496,8 @@ void LoadSettings(const wchar_t* ini)
     s.night.sky      = Clamp(GetF(kNight, L"sky",      s.night.sky,      ini), 0.0f, 1.0f);
     s.night.rain     = Clamp(GetF(kNight, L"rain",     s.night.rain,     ini), 0.0f, 0.9f);
     s.night.indoors  = GetB(kNight, L"indoors", s.night.indoors, ini);
+    s.night.keepSpells = Clamp(GetF(kNight, L"keepSpells", s.night.keepSpells, ini), 0.0f, 100.0f);
+    s.spellabove.enabled = s.night.keepSpells > 0.0f;
 
     s.colour.enabled = GetB(kColour, L"enabled", s.colour.enabled, ini);
     s.lighthouse.enabled = GetB(kLighthouse, L"enabled", s.lighthouse.enabled, ini);
@@ -581,6 +587,7 @@ void LoadSettings(const wchar_t* ini)
     s.dayNightKey = GetI(kGeneral, L"dayNightKey", s.dayNightKey, ini);
     s.chainWaitMs = GetI(kGeneral, L"chainWaitMs", s.chainWaitMs, ini);
     s.minWorldDraws = GetI(kGeneral, L"minWorldDraws", s.minWorldDraws, ini);
+    s.spellsOnTop   = GetB(kGeneral, L"spellsOnTop", s.spellsOnTop, ini);
 
     g_cfg = s;
 }

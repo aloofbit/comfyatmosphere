@@ -211,6 +211,7 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
     IDirect3DStateBlock9*   g_sb = nullptr;
     bool                    g_failed  = false;
     bool                    g_logNext = false;
+    bool                    g_nightDarkDrawn = false;   // this call drew Night Darkness over the world
 
     template <typename T> void SafeRelease(T*& p)
     {
@@ -476,6 +477,7 @@ namespace
 
 bool LampGlowDraw(IDirect3DDevice9* dev)
 {
+    g_nightDarkDrawn = false;
     const bool logThis = g_logNext;
     g_logNext = false;
     if (!LampGlowActive() || (g_cfg.shadow.debugSkip & 16))
@@ -841,6 +843,7 @@ bool LampGlowDraw(IDirect3DDevice9* dev)
         d->SetRenderState(dev, D3DRS_SRCBLEND,         D3DBLEND_DESTCOLOR);
         d->SetRenderState(dev, D3DRS_DESTBLEND,        D3DBLEND_SRCALPHA);
         drawLayer(surfL, dark || l.debug, g_psSurf, scol);
+        g_nightDarkDrawn = dark;
     }
     if (l.debug != 3 && (glowing || l.debug))
     {
@@ -940,6 +943,7 @@ bool LampGlowDraw(IDirect3DDevice9* dev)
 // Before a Reset, and when the client makes a new device: the shaders too, so a new device gets its own.
 void LampGlowReset()
 {
+    g_nightDarkDrawn = false;
     SafeRelease(g_sb);
     SafeRelease(g_vs);
     for (int v = 0; v < kVariants; ++v)
@@ -954,6 +958,11 @@ void LampGlowReset()
 void LampGlowProbe()
 {
     g_logNext = true;
+}
+
+bool LampGlowNightDarkened()
+{
+    return g_nightDarkDrawn;
 }
 
 // The shaders this pass compiles, as it compiles them, for the cache's worker (shadercache.cpp, 2026-10-06):

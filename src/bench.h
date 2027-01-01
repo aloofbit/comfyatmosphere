@@ -15,6 +15,12 @@ enum BenchSection
     kBenchMapTerrain,
     kBenchWaterPrep,      // the water's copies and the wet sand, at its first chunk
     kBenchWaterSpan,      // from the water's first chunk to the world's end: its draws, the game's among them
+    kBenchWaterUnder,     // in the prep: the depth copy
+    kBenchWaterScene,     // in the prep: the screen copies (two with the swash)
+    kBenchWaterWet,       // in the prep: the wet sand pass
+    kBenchWaterSand,      // in the span: the classifying and sand passes over the chunks
+    kBenchWaterSurface,   // in the span: the water part over the chunks
+    kBenchWaterBody,      // in the span: the water on the bodies, and their depth
     kBenchFrame,
     kBenchSections
 };

@@ -8,6 +8,7 @@ bool LampGlowWantsLights();                // should the lights be tracked: the 
 bool LampGlowDraw(IDirect3DDevice9* dev);  // before the UI, after the volumetric light; true if drawn
 void LampGlowReset();                      // before Reset
 void LampGlowProbe();                      // log the next draw
+bool LampGlowNightDarkened();              // the last LampGlowDraw applied Night Darkness (spellabove.cpp)
 
 // The fog the world was drawn with, as sent to the device (comfyatmos.cpp): false before the client set one.
 bool WorldFog(float& start, float& end);
