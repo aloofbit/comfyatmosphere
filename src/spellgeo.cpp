@@ -521,3 +521,8 @@ int SpellGeoDefOf(int idx)
 {
     return (idx < 0 || idx >= kSpellGeoCount) ? -1 : kSpellGeo[idx].def;
 }
+
+unsigned SpellGeoVerts(int idx)
+{
+    return (idx < 0 || idx >= kSpellGeoCount) ? 0u : static_cast<unsigned>(kSpellGeo[idx].nv);
+}

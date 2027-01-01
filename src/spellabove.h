@@ -39,6 +39,13 @@ bool SpellAboveNoteDrawUP(IDirect3DDevice9* dev, D3DPRIMITIVETYPE prim, UINT pri
 bool SpellAboveNoteDrawIdxUP(IDirect3DDevice9* dev, D3DPRIMITIVETYPE prim, UINT minVertex, UINT numVertices,
                              UINT primCount, const void* indices, D3DFORMAT indexFmt, const void* verts, UINT stride);
 
+// Geometry fingerprint of a vertex buffer (spellgeo.cpp table), for spelllight.cpp's model match. -1 when
+// the buffer is no spell model; read-only Lock once per buffer object, cached.
+// outHash (optional, v9): the FNV-1a 64 hash that was read, for the spell light's diagnostics.
+int SpellAboveGeoOfVB(IDirect3DVertexBuffer9* vb, unsigned verts, unsigned stride, unsigned long long* outHash = nullptr);
+// v9: how many vertex buffer locks failed so far (diagnostic: geo hits stay 0 when the lock fails).
+unsigned SpellAboveVbLockFails();
+
 // Add the frame's spell layer over the back buffer. nightDarkened: LampGlowDraw drew Night Darkness this
 // frame (LampGlowNightDarkened); by day nothing is composed, since the world was not darkened.
 void SpellAboveReplay(IDirect3DDevice9* dev, bool nightDarkened);

@@ -10,3 +10,4 @@ const char* SpellGeoName(int idx);
 // -1: a generic spell model (kept above the night layer, no light); 0..5: light family in the order of
 // spelllight.cpp's kDefs (wrath, fire, frost, arcane, shadow, lightning).
 int SpellGeoDefOf(int idx);
+unsigned SpellGeoVerts(int idx);   // the model's vertex count

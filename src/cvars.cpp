@@ -112,6 +112,11 @@ namespace
                 kWaterSplit, kWaterSeaR, kWaterSeaG, kWaterSeaB, kWaterLakeR, kWaterLakeG, kWaterLakeB,
                 // Spell brightness at night (2026-12-25): [night] keepSpells, percent.
                 kNightKeepSpells,
+                // Spell lights (spelllight v8, 2026-12-31): the "技能光照" checkbox and its three sliders in
+                // the 灯光 page: [spelllight] enabled / intensity / surface / reach.
+                kSpellLight, kSpellLightGlow, kSpellLightSurface, kSpellLightReach,
+                // v17 (2027-01-01): Tyndall effect, the "丁达尔效应" slider in the 天空 page, [volume] tyndall (0..300 %); 0 = v15.
+                kTyndall,
                 kKnobs };
 
     const char* const kNames[kKnobs] = {
@@ -298,6 +303,13 @@ namespace
         "comfyWaterLakeB",
         // Spell brightness at night (2026-12-25): [night] keepSpells, as a percentage.
         "comfyNightKeepSpells",
+        // Spell lights (spelllight v8): [spelllight] enabled (checkbox), intensity / surface / reach (percent).
+        "comfySpellLight",
+        "comfySpellLightGlow",
+        "comfySpellLightSurface",
+        "comfySpellLightReach",
+        // v17 (2027-01-01): Tyndall effect, [volume] tyndall, percent (0..300).
+        "comfyTyndall",
     };
 
     // The Debug View slider: one number for every effect's debug view, so a view is one move in the
@@ -377,6 +389,12 @@ namespace
     bool     g_timeSetSeen = false;
     char     g_timeShownLast[kTimeLen + 1] = {};
     unsigned long g_noticeSeq = 0;
+    // The spell the local player is casting or channeling (spelllight v8): the addon writes the cast bar's
+    // spell name into comfyCast on the client's SPELLCAST_* events; the poll logs each change and
+    // CVarsCastName() hands it to spelllight.cpp (shared hand textures and SoulBeam pick the spell by it).
+    void*    g_cast = nullptr;              // comfyCast
+    char     g_castLast[96] = {};
+    char     g_castName[96] = {};
 
     intptr_t Slide()
     {
@@ -443,6 +461,7 @@ namespace
         case kClouds:         snprintf(out, cap, "%d", s.sky.clouds ? 1 : 0); break;
         case kRays:           snprintf(out, cap, "%d", s.rays.enabled ? 1 : 0); break;
         case kRaysStrength:   snprintf(out, cap, "%.0f", s.rays.strength); break;
+        case kTyndall:        snprintf(out, cap, "%.0f", s.volume.tyndall); break; // percent
         case kVolumeQuality:  snprintf(out, cap, "%d", s.volume.quality); break;
         case kNightStrength:  snprintf(out, cap, "%.0f", s.night.strength); break;
         case kRaysSoften:     snprintf(out, cap, "%.0f", s.rays.soften); break;
@@ -601,6 +620,11 @@ namespace
         case kWaterLakeG:        snprintf(out, cap, "%d", static_cast<int>((s.water.lakeColour >> 8) & 0xFF)); break;
         case kWaterLakeB:        snprintf(out, cap, "%d", static_cast<int>(s.water.lakeColour & 0xFF)); break;
         case kNightKeepSpells:   snprintf(out, cap, "%.0f", s.night.keepSpells); break;   // percent already
+        // Spell lights (spelllight v8): the ini's [spelllight] values, so the panel starts where the ini is.
+        case kSpellLight:        snprintf(out, cap, "%d", s.spelllight.enabled ? 1 : 0); break;
+        case kSpellLightGlow:    snprintf(out, cap, "%.0f", s.spelllight.intensity); break;   // percent
+        case kSpellLightSurface: snprintf(out, cap, "%.0f", s.spelllight.surface); break;     // percent
+        case kSpellLightReach:   snprintf(out, cap, "%.0f", s.spelllight.reach); break;       // percent
         }
     }
 
@@ -612,6 +636,7 @@ namespace
         if (c[kClouds].seen)         s.sky.clouds      = c[kClouds].value != 0.0f;
         if (c[kRays].seen)           s.rays.enabled    = c[kRays].value != 0.0f;
         if (c[kRaysStrength].seen)   s.rays.strength   = Clamp(c[kRaysStrength].value, 0.0f, 100.0f);
+        if (c[kTyndall].seen)        s.volume.tyndall  = Clamp(c[kTyndall].value, 0.0f, 300.0f);
         if (c[kNightStrength].seen)  s.night.strength  = Clamp(c[kNightStrength].value, 0.0f, 100.0f);
         if (c[kRaysSoften].seen)     s.rays.soften     = Clamp(c[kRaysSoften].value, 0.0f, 16.0f);
         if (c[kRaysSmooth].seen)     s.rays.smooth     = Clamp(c[kRaysSmooth].value * 0.01f, 0.0f, 0.9f);
@@ -729,6 +754,12 @@ namespace
             s.night.keepSpells = Clamp(c[kNightKeepSpells].value, 0.0f, 100.0f);
             s.spellabove.enabled = s.night.keepSpells > 0.0f;
         }
+        // Spell lights (spelllight v8): the checkbox is [spelllight] enabled; the sliders are intensity,
+        // surface and reach in percent. Off: spelllight.cpp returns at once (the game as without it).
+        if (c[kSpellLight].seen)        s.spelllight.enabled = c[kSpellLight].value != 0.0f;
+        if (c[kSpellLightGlow].seen)    s.spelllight.intensity = Clamp(c[kSpellLightGlow].value, 0.0f, 300.0f);
+        if (c[kSpellLightSurface].seen) s.spelllight.surface = Clamp(c[kSpellLightSurface].value, 0.0f, 300.0f);
+        if (c[kSpellLightReach].seen)   s.spelllight.reach = Clamp(c[kSpellLightReach].value, 25.0f, 400.0f);
         if (c[kMoonlight].seen)      s.night.tint     = Clamp(c[kMoonlight].value * 0.01f, 0.0f, 1.0f);
         if (c[kDaySaturation].seen)  s.colour.day     = Clamp(c[kDaySaturation].value, 0.0f, 200.0f);
         if (c[kNightSaturation].seen) s.colour.night  = Clamp(c[kNightSaturation].value, 0.0f, 200.0f);
@@ -897,6 +928,11 @@ namespace
             g_tune = registerFn("comfyTune", nullptr, 0, "", nullptr, kCategory, 0, nullptr);
         if (!g_tune)
             Log("could not register CVar comfyTune: no /atmos");
+        g_cast = lookup("comfyCast");
+        if (!g_cast)
+            g_cast = registerFn("comfyCast", nullptr, 0, "", nullptr, kCategory, 0, nullptr);
+        if (!g_cast)
+            Log("could not register CVar comfyCast: spell lights cannot tell shared spell effects apart");
         Log("in-game controls: %d CVars registered, %.1f s after the client's Lua came up", kKnobs,
             Now() - g_luaSince);
     }
@@ -963,6 +999,21 @@ bool CVarsPoll()
         s.seen = true;
         changed = true;
         Log("--- control: %s = %s ---", kNames[k], buf);
+    }
+
+    // The player's cast (spelllight v8): comfyCast's string, logged when it changes.
+    if (g_cast)
+    {
+        DWORD cstr = 0;
+        char cast[96];
+        if (SafeCopy(reinterpret_cast<uintptr_t>(g_cast) + 0x20, &cstr, 4) && cstr &&
+            SafeString(cstr, cast, sizeof(cast)) && strcmp(cast, g_castLast) != 0)
+        {
+            strcpy_s(g_castLast, cast);
+            strcpy_s(g_castName, cast);
+            if (cast[0])
+                Log("--- player cast: %s ---", cast);
+        }
     }
 
     // Notices waiting for chat.
@@ -1048,6 +1099,12 @@ void CVarsControlsText(std::string& out)
     for (int k = 0; k < kKnobs; ++k)
         if (g_slots[k].seen)
             out += std::string(out.empty() ? "" : " ") + kNames[k] + "=" + g_slots[k].last;
+}
+
+// The spell the local player is casting or channeling, as the addon last wrote it into comfyCast (v8).
+const char* CVarsCastName()
+{
+    return g_castName;
 }
 
 namespace

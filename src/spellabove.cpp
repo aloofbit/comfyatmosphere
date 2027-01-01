@@ -112,6 +112,7 @@
 #include "spellabove.h"
 #include "spelltex.h"
 #include "spellgeo.h"
+#include "spelllight.h"
 
 #include <algorithm>
 #include <cmath>
@@ -538,16 +539,29 @@ namespace
         return ResourceKey(vb);
     }
 
-    int GeoOfVB(IDirect3DVertexBuffer9* vb, unsigned verts, unsigned stride)
+    int GeoOfVB(IDirect3DVertexBuffer9* vb, unsigned verts, unsigned stride, unsigned long long* outHash = nullptr)
     {
+        if (outHash)
+            *outHash = 0;
         if (!vb || !verts || stride < 12)
             return -1;
         const unsigned long long key = VbObjectKey(vb);
-        auto it = g_vbGeo.find(key);
+        // One entry per (buffer, vertex count): a buffer drawn at several vertex counts (the login scene's
+        // models share one, and a fixed-function buffer has a count per draw) used to miss the single-entry
+        // cache every time and lock the buffer again each draw, which cost the game its frame rate (v2).
+        const unsigned long long ck = key * 1099511628211ULL ^ static_cast<unsigned long long>(verts);
+        auto it = g_vbGeo.find(ck);
         if (it != g_vbGeo.end() && it->second.verts == verts)
+        {
+            if (outHash)
+                *outHash = it->second.hash;
             return it->second.geo;
+        }
         void* p = nullptr;
-        if (FAILED(vb->lpVtbl->Lock(vb, 0, 0, &p, D3DLOCK_READONLY | D3DLOCK_NOSYSLOCK)) || !p)
+        // v9: lock the exact range with plain D3DLOCK_READONLY, the call lamps.cpp uses on the client's
+        // buffers (which works). The whole-buffer lock with D3DLOCK_NOSYSLOCK this used to make failed on
+        // every spell model in the v8 test (30 s stats: "vb 8501 geo hits 0", so no model rule ever hit).
+        if (FAILED(vb->lpVtbl->Lock(vb, 0, verts * stride, &p, D3DLOCK_READONLY)) || !p)
         {
             ++g_vbLockFail;
             return -1;
@@ -566,9 +580,11 @@ namespace
         vb->lpVtbl->Unlock(vb);
         ++g_vbHashes;
         const int geo = SpellGeoFind(h, verts);
+        if (outHash)
+            *outHash = h;
         if (g_vbGeo.size() > 8000)
             g_vbGeo.clear();
-        g_vbGeo[key] = { h, verts, geo };
+        g_vbGeo[ck] = { h, verts, geo };
         if (geo >= 0 && geo < 1024 && !g_geoLogged[geo])
         {
             g_geoLogged[geo] = true;
@@ -1386,6 +1402,16 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
 // --- shadow of the device state: the setters comfyatmos.cpp's state hooks call (v19) ----------------
 // Each is a few memory writes and does nothing while the shadow is invalid (the next capture resyncs it).
 
+int SpellAboveGeoOfVB(IDirect3DVertexBuffer9* vb, unsigned verts, unsigned stride, unsigned long long* outHash)
+{
+    return GeoOfVB(vb, verts, stride, outHash);
+}
+
+unsigned SpellAboveVbLockFails()
+{
+    return g_vbLockFail;
+}
+
 void SpellAboveShadowRS(D3DRENDERSTATETYPE st, DWORD value)
 {
     if (!g_sh.valid)
@@ -1565,6 +1591,7 @@ void SpellAboveFrameBegin()
 
 void SpellAboveReset()
 {
+    SpellLightReset();
     g_layerUsed = false;
     g_layerCleared = false;
     SafeRelease(g_layerSurf);

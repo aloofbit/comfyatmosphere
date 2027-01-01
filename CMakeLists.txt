@@ -53,6 +53,7 @@ add_library(comfyatmos SHARED
     src/spells.cpp
     src/spelltex.cpp
     src/spellgeo.cpp
+    src/spelllight.cpp
 )
 
 # version.h: comfyatmos's version from git, for the client report (cmake/version.cmake).

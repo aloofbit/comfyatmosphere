@@ -53,6 +53,10 @@ COMFYATMOSPHERE_LANTERN_LIGHT  = Loc("灯笼光照", "Lantern Light");
 COMFYATMOSPHERE_TORCH_LIGHT    = Loc("火把光照", "Torch Light");
 COMFYATMOSPHERE_INDOOR_LAMPS   = Loc("室内灯光", "Indoor Lamps");
 COMFYATMOSPHERE_LAMPS_DAY      = Loc("白天灯光", "Lamps by Day");
+COMFYATMOSPHERE_SPELL_LIGHT    = Loc("技能光照", "Spell Light");
+COMFYATMOSPHERE_SPELL_LIGHT_GLOW = Loc("技能光照强度", "Spell Light Glow");
+COMFYATMOSPHERE_SPELL_LIGHT_SURFACE = Loc("技能光照地面亮度", "Spell Light on Surfaces");
+COMFYATMOSPHERE_SPELL_LIGHT_REACH = Loc("技能光照距离", "Spell Light Reach");
 COMFYATMOSPHERE_SUN_SHADOWS    = Loc("太阳阴影", "Sun Shadows");
 COMFYATMOSPHERE_SUN_SHADOW_STRENGTH = Loc("太阳阴影强度", "Sun Shadow Strength");
 COMFYATMOSPHERE_SHADOWS_NIGHT  = Loc("夜间阴影", "Night Shadows");
@@ -542,6 +546,53 @@ local ENTRIES = {
 		minval = 0,
 		maxval = 100,
 		step = 1,
+		numberLabels = 1,
+	},
+	{
+		-- Spell lights (spelllight.cpp, v8): the "Spell Light" checkbox. Off: no spell light at all, exactly as
+		-- without the DLL's spelllight code. A night effect: by day the lights are off whatever this says.
+		name = "COMFYATMOSPHERE_SPELL_LIGHT",
+		desc = Loc("勾选后，夜间施法时手部、飞行中的法术发射物，以及连接施法者与目标的光束，会发出与技能颜色相符的光晕，并照亮周围的地面。取消勾选则完全不生效（与未装技能光照时一致）；白天也不生效。", "When on, casting at night lights the hand, the missile in flight and the beam between caster and target with a glow in the spell's colour, and lights the ground around them. Unticked, nothing changes (as without the spell lights); nothing by day either."),
+		type = "checkbutton",
+		cvar = "comfySpellLight",
+	},
+	{
+		-- Spell lights (spelllight.cpp, v8): [spelllight] intensity, percent: the brightness of every spell
+		-- light in the air. Only usable while "Spell Light" is ticked.
+		name = "COMFYATMOSPHERE_SPELL_LIGHT_GLOW",
+		desc = Loc("技能光晕在空中的亮度（百分比，100 为默认）。只在勾选“技能光照”后可以调整。", "How bright the spell's glow is in the air (percent, 100 is the default). Can be changed only while Spell Light is ticked."),
+		type = "slider",
+		cvar = "comfySpellLightGlow",
+		dependency = { "comfySpellLight", "1" },
+		minval = 0,
+		maxval = 300,
+		step = 5,
+		numberLabels = 1,
+	},
+	{
+		-- Spell lights (spelllight.cpp, v8): [spelllight] surface, percent: the brightness of the light on the
+		-- ground, walls and models near the effect.
+		name = "COMFYATMOSPHERE_SPELL_LIGHT_SURFACE",
+		desc = Loc("技能光照亮周围地面、墙壁和模型的亮度（百分比，100 为默认，初始 70）。只在勾选“技能光照”后可以调整。", "How brightly the spell light lights the ground, walls and models near the effect (percent, 100 is the default, 70 at first). Can be changed only while Spell Light is ticked."),
+		type = "slider",
+		cvar = "comfySpellLightSurface",
+		dependency = { "comfySpellLight", "1" },
+		minval = 0,
+		maxval = 300,
+		step = 5,
+		numberLabels = 1,
+	},
+	{
+		-- Spell lights (spelllight.cpp, v8): [spelllight] reach, percent: how far every spell light reaches
+		-- (100 = the reach each part was tuned with).
+		name = "COMFYATMOSPHERE_SPELL_LIGHT_REACH",
+		desc = Loc("技能光照的照射距离（百分比，100 为默认）。", "How far every spell light reaches (percent, 100 is the default)."),
+		type = "slider",
+		cvar = "comfySpellLightReach",
+		dependency = { "comfySpellLight", "1" },
+		minval = 25,
+		maxval = 400,
+		step = 5,
 		numberLabels = 1,
 	},
 	{
@@ -1597,6 +1648,22 @@ local ENTRIES = {
 		numberLabels = 1,
 	},
 	{
+		-- v17 (2027-01-01): the Tyndall effect slider, now the volumetric light's shafts: comfyatmos.dll
+		-- reads it as [volume] tyndall (percent). Additive: 0 = exactly the v15 look (plain air
+		-- scattering); 100 = the tuned forest beams (1 + 10x the air's sunlight where the line of sight is
+		-- broken by shade, 1x in open sun); up to 300 = three times that. The shafts live in the world
+		-- (the shadow map), so any view angle shows them. Needs the volumetric light (comfyVolume).
+		name = "COMFYATMOSPHERE_TYNDALL",
+		desc = Loc("丁达尔效应（阳光/月光穿过树叶、树冠与云隙洒下的光柱）的强度。0 为关闭；100 为默认的林间光束；最高 300 更明显。光柱是三维体积光，无论朝哪个方向看都能看到。", "Strength of the Tyndall effect: the shafts of sunlight and moonlight through leaves, tree crowns and gaps in the clouds. 0 is off; 100 the default forest beams; up to 300 is stronger. The shafts are volumetric light in the world, seen from any angle."),
+		type = "slider",
+		cvar = "comfyTyndall",
+		dependency = { "comfyVolume", "1" },
+		minval = 0,
+		maxval = 300,
+		step = 5,
+		numberLabels = 1,
+	},
+	{
 		name = "COMFYATMOSPHERE_RAYS_SOFTEN",
 		desc = Loc("越高，光束来源的光越模糊，使树叶后的光束更稳定。越低光束越锐利。", "Higher blurs the light the rays come from, so they hold still behind leaves. Lower gives sharper rays."),
 		type = "slider",
@@ -2350,13 +2417,13 @@ local WINDOW_SECTIONS = {
 	           "comfyMistReach", "comfyMistSky", "comfyMistPatches", "comfyMistLow", "comfyMistWater",
 	           "comfyMistMorning", "comfyMistLamps", "comfyMistWind", "comfyMistWindDir" } },
 	{ Loc("灯光", "Lamps"), { "comfyLamps", "comfyLampGlow", "comfyLampDistance", "comfyLanternLight", "comfyTorchLight",
-	             "comfyIndoorLamps", "comfyLampsDay", "comfyLighthouses", "comfyLighthouseBeam", "comfyLighthouseBeacon", "comfyLighthouseLength", "comfyLighthouseDistance", "comfyLighthouseWidth", "comfyLighthouseSpread", "comfyLighthouseSpeed", "comfyLighthouseTwoBeams", "comfyLighthouseGlint", "comfyLighthouseFace", "comfyLighthouseFaceTilt", "comfyLighthouseFaceSoft", "comfyLighthouseWaterWidth" } },
+	             "comfyIndoorLamps", "comfyLampsDay", "comfySpellLight", "comfySpellLightGlow", "comfySpellLightSurface", "comfySpellLightReach", "comfyLighthouses", "comfyLighthouseBeam", "comfyLighthouseBeacon", "comfyLighthouseLength", "comfyLighthouseDistance", "comfyLighthouseWidth", "comfyLighthouseSpread", "comfyLighthouseSpeed", "comfyLighthouseTwoBeams", "comfyLighthouseGlint", "comfyLighthouseFace", "comfyLighthouseFaceTilt", "comfyLighthouseFaceSoft", "comfyLighthouseWaterWidth" } },
 	{ Loc("阴影", "Shadows"), { "comfySunShadows", "comfySunShadowsWorld", "comfySunShadowsUnits", "comfyShadowLock",
 	               "comfyShadowTilt", "comfyShadowRiseFrom", "comfyShadowHighest", "comfySunShadowStrength", "comfySunShadowsNight",
 	               "comfySunShadowsUnitStrength", "comfySunShadowsBody", "comfyShadowOnWater", "comfySunGlide", "comfyTreeShade", "comfyFoliageShadeSize", "comfyFoliageShadeEdge", "comfyFoliageSelfShade", "comfyFoliageCreatureShadow", "comfySunlight", "comfyShadeTint",
 	               "comfySunTint", "comfyShadowResolution", "comfyShadowSoftness", "comfyShadowEvery",
 	               "comfyShadowNear" } },
-	{ Loc("天空", "Sky"), { "comfyRays", "comfyRaysStrength", "comfyRaysSoften", "comfyRaysSmooth", "comfyNightStrength",
+	{ Loc("天空", "Sky"), { "comfyRays", "comfyRaysStrength", "comfyTyndall", "comfyRaysSoften", "comfyRaysSmooth", "comfyNightStrength",
 	           "comfyNightDarkness", "comfyNightKeepSpells", "comfyRainDarkness", "comfyMoonlight" } },
 	{ Loc("云", "Clouds"), { "comfyClouds", "comfyCloudCover", "comfyCloudSoftness", "comfyCloudPuffiness", "comfyCloudScale",
 	              "comfyCloudLayerSoftness", "comfyCloudReshape", "comfyCloudSpeed", "comfyCloudTransition",
@@ -3476,6 +3543,108 @@ frame:SetScript("OnEvent", function()
 		DEFAULT_CHAT_FRAME:AddMessage(
 			Loc("|cff88cc88comfyatmosphere|r: 本客户端的设置面板没有对应页面。", "|cff88cc88comfyatmosphere|r: this client's options panel has no page for the settings. ")
 			.. Loc("请输入 /atmos 打开设置。", "Type /atmos to open them."));
+	end
+	MinimapButtonBuild();
+	syncFrame:Show();
+end);
+
+-- 技能光照 (spelllight v10): tell comfyatmos.dll which spell the local player is casting or channeling, through
+-- the CVar comfyCast. The DLL logs each change ("spelllight: cast state -> ... (comfyCast '...')") and uses
+-- the name to tell apart spells that share one hand texture (fire hand: Fireball / Pyroblast / Soul Fire;
+-- shockwave10: Shadow Bolt / Frostbolt) and the shared beams. SPELLCAST_START: arg1 = spell name.
+-- v10: this client's SPELLCAST_CHANNEL_START arg2 is the generic "正在引导" (not the spell's name), so a
+-- channel sends the class instead: "channel:warlock" for a warlock channeling at an enemy (the DLL tells
+-- Drain Life / Drain Soul / Drain Mana apart by the beam's texture), a friendly target for a warlock is
+-- Health Funnel, and a priest's Mind Flay / a mage's Arcane Missiles are named directly; every other
+-- channel is "channel:other". A channel keeps its name through a SPELLCAST_STOP and is only cleared by
+-- SPELLCAST_CHANNEL_STOP / the other stop events.
+local castFrame = CreateFrame("Frame");
+local castChanneling = false;
+local function CastNameFromArgs(a, b)
+	if type(a) == "string" and a ~= "" then
+		return a;
+	end
+	if type(b) == "string" then
+		return b;
+	end
+	return "";
+end
+-- v10: the player's class by its localized name (1.12's UnitClass returns the localized name only).
+local function PlayerClassIs(names)
+	local cls = UnitClass("player");
+	if type(cls) ~= "string" then
+		return false;
+	end
+	for _, n in ipairs(names) do
+		if cls == n then
+			return true;
+		end
+	end
+	return false;
+end
+local function ChannelCastName()
+	if PlayerClassIs({ "Warlock", "术士", "術士", "Hexenmeister", "Démoniste", "Brujo", "Чернокнижник", "흑마법사" }) then
+		if UnitExists("target") and UnitIsFriend("player", "target") then
+			return "Health Funnel";
+		end
+		return "channel:warlock";
+	end
+	if PlayerClassIs({ "Priest", "牧师", "牧師", "Priester", "Prêtre", "Sacerdote", "Жрец", "사제" }) then
+		return "Mind Flay";
+	end
+	if PlayerClassIs({ "Mage", "法师", "法師", "Magier", "Mago", "Маг", "마법사" }) then
+		return "Arcane Missiles";
+	end
+	return "channel:other";
+end
+castFrame:RegisterEvent("SPELLCAST_START");
+castFrame:RegisterEvent("SPELLCAST_STOP");
+castFrame:RegisterEvent("SPELLCAST_FAILED");
+castFrame:RegisterEvent("SPELLCAST_INTERRUPTED");
+castFrame:RegisterEvent("SPELLCAST_CHANNEL_START");
+castFrame:RegisterEvent("SPELLCAST_CHANNEL_STOP");
+castFrame:SetScript("OnEvent", function()
+	if not HasCVar("comfyCast") then
+		return;
+	end
+	if event == "SPELLCAST_START" then
+		castChanneling = false;
+		SetCVar("comfyCast", CastNameFromArgs(arg1, arg2));
+	elseif event == "SPELLCAST_CHANNEL_START" then
+		castChanneling = true;
+		SetCVar("comfyCast", ChannelCastName());
+	elseif event == "SPELLCAST_STOP" then
+		if not castChanneling then
+			SetCVar("comfyCast", "");
+		end
+	elseif event == "SPELLCAST_CHANNEL_STOP" then
+		castChanneling = false;
+		SetCVar("comfyCast", "");
+	else
+		castChanneling = false;
+		SetCVar("comfyCast", "");
+	end
+end);
+
+local frame = CreateFrame("Frame");
+frame:RegisterEvent("VARIABLES_LOADED");
+frame:RegisterEvent("PLAYER_LOGOUT");
+frame:SetScript("OnEvent", function()
+	if not DllLoaded() then
+		return;
+	end
+	if event == "PLAYER_LOGOUT" then
+		syncFrame:Hide();
+		SyncUnitShadow(true);
+		if HasCVar("comfyTimeSet") then
+			SetCVar("comfyTimeSet", "");
+		end
+		return;
+	end
+	if not AddControls() then
+		DEFAULT_CHAT_FRAME:AddMessage(
+			"|cff88cc88comfyatmosphere|r: 本客户端的设置面板没有对应页面。"
+			.. "请输入 /atmos 打开设置。");
 	end
 	MinimapButtonBuild();
 	syncFrame:Show();

@@ -38,6 +38,7 @@
 #include "lights.h"
 #include "lampglow.h"
 #include "spellabove.h"
+#include "spelllight.h"
 #include "spells.h"
 #include "lamps.h"
 #include "rays.h"
@@ -1538,6 +1539,7 @@ namespace
         MistFileReady();   // the rain mist's texture asked of the loader until it is read
         SplashFileReady(); // and the rain splash's
         SpellAboveFrameBegin();
+        SpellLightFrameBegin();
         SpellsFrameEnd();
         // Swimming: the water fills the screen and its cost is the frame's (water.cpp). A frame log of 12 s, once
         // a minute while the player is in the water: the log then gives the swimming frames' times, our CPU and
@@ -2584,6 +2586,16 @@ namespace
         LampsDraw(dev, d);
     }
 
+    // Spell lights (spelllight.cpp): every additive draw of the world phase is offered, so the spell effects
+    // it knows (Shadow Bolt's hand and bolt, Drain Life's beam) can place their lights.
+    void NoteSpellLightDraw(IDirect3DDevice9* dev, bool indexed, UINT first, UINT nv, const void* up = nullptr,
+                            UINT upStride = 0)
+    {
+        if (!g_cfg.spelllight.enabled || g_inPass || g_skyPhase || g_worldEnded || !g_lastPersp)
+            return;
+        SpellLightNoteDraw(dev, indexed, first, nv, up, upStride);
+    }
+
     // Our CPU time in the draw hooks (2026-10-06), while the bench or the frame log runs. The client's own draw
     // as it is passed on is the game's time, not ours, and so are our passes that a hook happens to run
     // (FireRays before the first UI draw), which time themselves: both are taken out.
@@ -2989,6 +3001,7 @@ namespace
         if (!g_inPass)
             RecordDraw(dev, false, prim, static_cast<INT>(sv), 0, 0, 0, pc);
         NoteLampDraw(dev, false, sv, VertsForPrims(prim, pc));
+        NoteSpellLightDraw(dev, false, sv, VertsForPrims(prim, pc));
         if (!g_inPass && g_vshader)
             WaterNoteRain(dev, pc);   // the game's rain, for the rings on the water (2026-10-05)
         MaybeFireRays(dev);
@@ -3356,6 +3369,7 @@ namespace
         if (!g_inPass)
             RecordDraw(dev, true, prim, bvi, mvi, nv, si, pc);
         NoteLampDraw(dev, true, static_cast<UINT>(bvi) + mvi, nv);
+        NoteSpellLightDraw(dev, true, static_cast<UINT>(bvi) + mvi, nv);
         MaybeFireRays(dev);
         CountDraw(dev, "DrawIndexed", prim, pc, true, static_cast<UINT>(bvi) + mvi, nv);
         if (!g_inPass && !g_skyPhase && !g_worldEnded)
@@ -3493,6 +3507,7 @@ namespace
         if (WaterProbing() && !g_inPass && !g_worldEnded && !g_skyPhase)
             WaterProbeTexture(dev, "UP", VertsForPrims(prim, pc), pc, g_frameDraws, false);
         NoteLampDraw(dev, false, 0, VertsForPrims(prim, pc), data, stride);
+        NoteSpellLightDraw(dev, false, 0, VertsForPrims(prim, pc), data, stride);
         MaybeFireRays(dev);
         CountDraw(dev, "DrawPrimitiveUP", prim, pc, false, 0, VertsForPrims(prim, pc), data);
         if (HoldsSpells(dev))
@@ -3519,6 +3534,7 @@ namespace
         if (WaterProbing() && !g_inPass && !g_worldEnded && !g_skyPhase)
             WaterProbeTexture(dev, "IndexedUP", nv, pc, g_frameDraws, false);
         NoteLampDraw(dev, true, mvi, nv, data, stride);
+        NoteSpellLightDraw(dev, true, mvi, nv, data, stride);
         MaybeFireRays(dev);
         CountDraw(dev, "DrawIndexedUP", prim, pc, true, 0, nv, data);
         if (HoldsSpells(dev))

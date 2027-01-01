@@ -21,10 +21,11 @@ struct LampDraw
 struct LampLight
 {
     float pos[3];       // yards, camera-relative
-    float colour[3];    // with its fade in and out already applied
+    float colour[3];    // with its fade in and out already applied (glow in the air)
+    float scolour[3];   // light on surfaces, already faded: spell lights (kind 2) only; lamps use colour
     float reach;        // yards
     float dist;         // yards from the camera
-    int   kind;         // 0 = a client point light (torch, brazier), 1 = a glow sprite (lamppost)
+    int   kind;         // 0 = a client point light (torch, brazier), 1 = a glow sprite (lamppost), 2 = a spell light
     bool  fire;         // a torch, brazier or campfire: [lamps] torchLight; otherwise a lamp: lanternLight
     bool  fill;         // a building's light for the floor under a lamp: lights surfaces, draws no glow
 };
@@ -38,6 +39,12 @@ void LampsConstants(UINT reg, const float* data, UINT count);   // a client vert
 void LampsSetLight(DWORD index, const D3DLIGHT9* light, bool inWorld);   // a client SetLight
 void LampsLightEnable(DWORD index, BOOL on);                    // a client LightEnable
 void LampsDraw(IDirect3DDevice9* dev, const LampDraw& d);       // a client draw in the world phase
+// Reads up to maxPts vertices of a draw, transformed to camera-relative world the way the tracker places
+// its lights (fixed-function world matrix, or the shader's bones and clip matrix). For spelllight.cpp.
+bool LampDrawPoints(IDirect3DDevice9* dev, const LampDraw& d, float* outXYZ, int maxPts, int* count);
+// A point in view space (x right, y up, z forward) -> camera-relative world, through this frame's view
+// rotation. The client's ribbon renderer draws its vertices in view space with an identity world matrix.
+bool LampViewToCamRel(const float p[3], float out[3]);
 void LampsWorldEnded();                                  // the world is drawn: this frame's sightings go in
 constexpr int kLampsMax = 256;                           // the most lights gathered in a frame
 // The lights to draw this frame, nearest first, up to max. cam is the camera's world position, viewProj the

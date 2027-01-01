@@ -135,6 +135,8 @@ float4 gW    : register(c17);       // follow, 1 / lowDepth, lowGround, water
 float4 gFg   : register(c18);       // the fog's phase anisotropy (Fog Toward the Sun), its glow along the horizon, the
                                     // water's horizon (the sine of its height from level, below negative), the sea's
                                     // height from the camera
+float4 gTyn   : register(c19);      // v17 (2027-01-01): the Tyndall shafts: added to 1 on the air's sun scattering
+                                    // where the line of sight is broken by shade (0 = plain scattering)
 
 // The patches at P (camera-relative): 1 on average; 0..2 at patchiness 1.
 float Patches(float3 P)
@@ -371,7 +373,15 @@ float4 main(float2 uv : TEXCOORD0, float2 vpos : VPOS) : COLOR
     }
     // Whatever slipped through, nothing but a plain number in 0..16 leaves here: a NaN fails both tests.
     // The same for the distance, which is capped where 16-bit floats still hold it.
-    float v     = sun * phase + sunF * phaseF;
+    // v17 (2027-01-01): the Tyndall effect ([volume] tyndall, comfyTyndall): the sun's shafts in the air. A
+    // line of sight broken by shade (a share in sun below 0.8) is a beam: its air's sun scattering is
+    // multiplied by 1 + gTyn.x (0 = the plain scattering, 100 % = kTyndallBoost times more). A line of sight
+    // in sun along its whole length is open air, not a beam: it keeps the plain value, so open sunlit air
+    // is not washed out. Additive, so tyndall 0 is exactly the plain march (the v15 look) everywhere. The
+    // shafts live in the world (the shadow map), so they show from every angle.
+    float share  = acc * gL.y;
+    float tynMul = 1.0 + gTyn.x * (1.0 - smoothstep(0.80, 0.98, share));
+    float v     = sun * tynMul * phase + sunF * phaseF;
     v   = (v >= 0.0) ? min(v, 15.9) : 0.0;   // capped, not zeroed: the glow round the sun can pass 16 (2026-10-08)
     amb = (amb >= 0.0 && amb < 16.0) ? amb : 0.0;
     T   = (T >= 0.0 && T <= 1.0) ? T : 1.0;
@@ -1385,6 +1395,9 @@ float4 main(float2 uv : TEXCOORD0) : COLOR
 
     // The sun's light on the fog when the fog draws alone: [volume] strength 25 times maxIntensity 3.0.
     constexpr float kFogOnlyGain = 0.75f;
+    // v17 (2027-01-01): the Tyndall effect ([volume] tyndall, comfyTyndall, 0..300 %): the beams' gain over the
+    // plain air scattering at 100 %. The shader applies it only where the line of sight is broken by shade.
+    constexpr float kTyndallBoost = 10.0f;
     float g_fogSeaRel = -10000.0f, g_fogHorizon = 0.0f;   // the glows' sea height and horizon, for the probe
 
     bool FogOn()
@@ -1743,6 +1756,12 @@ bool VolumeDraw(IDirect3DDevice9* dev)
     g_fogSeaRel = seaRel; g_fogHorizon = horizon;
     const float fg[4] = { fs.toward, fs.horizonGlow, horizon, seaRel };
     d->SetPixelShaderConstantF(dev, 18, fg, 1);
+    // v17 (2027-01-01): the Tyndall shafts (c19): 0..3 x kTyndallBoost; 1 in debug views so they show the plain march.
+    {
+        const float tyn = (std::min)((std::max)(v.tyndall, 0.0f), 300.0f) * 0.01f;
+        const float tynC[4] = { v.debug ? 1.0f : tyn * kTyndallBoost, 0.0f, 0.0f, 0.0f };
+        d->SetPixelShaderConstantF(dev, 19, tynC, 1);
+    }
     d->SetTexture(dev, 3, reinterpret_cast<IDirect3DBaseTexture9*>(patches ? g_noise : nullptr));
     for (DWORD k = D3DSAMP_ADDRESSU; k <= D3DSAMP_ADDRESSW; ++k)
         d->SetSamplerState(dev, 3, static_cast<D3DSAMPLERSTATETYPE>(k), D3DTADDRESS_WRAP);

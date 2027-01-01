@@ -15,3 +15,6 @@ void CVarsStats(const std::string& text);
 void CVarsTime();
 // The controls' values as the client last gave them, as name=value, for the client report (report.cpp).
 void CVarsControlsText(std::string& out);
+// The spell the local player is casting or channeling (the addon's comfyCast, spelllight v8), or "" when none
+// is known. spelllight.cpp uses it to tell apart spells that share a hand texture or the SoulBeam beam.
+const char* CVarsCastName();

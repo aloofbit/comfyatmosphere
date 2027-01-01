@@ -232,6 +232,7 @@ namespace
     bool      g_haveCam = false, g_haveVP = false;
     float     g_cam[3] = {};
     D3DMATRIX g_vp = {}, g_vpInv = {};
+    D3DMATRIX g_view = {};          // this frame's world view (rotation part: view space -> camera-relative world)
     unsigned  g_reads = 0;
     // Where every player and creature stands (their feet), read at the frame's first sprite (OnCharacter).
     constexpr int kMaxUnits = 256;
@@ -279,6 +280,7 @@ namespace
         g_haveCam = ClientCamera(g_cam);
         D3DMATRIX view, proj;
         g_haveVP = SunCamera(view, proj);
+        g_view = view;
         // The projection the world is drawn with, when the light's vote has one: the latest perspective
         // projection can be the far horizon's, whose near and far planes differ. The view is this frame's
         // either way; the vote's is a frame old, and a turn would move every sprite.
@@ -1266,6 +1268,116 @@ void LampsSetTracking(bool on)
 bool LampsTracking()
 {
     return g_tracking;
+}
+
+// Reads up to maxPts vertices of a draw and returns them transformed to camera-relative world, the same
+// way GlowCentre places a glow sprite (fixed-function: the world matrix; shader: the bones and c2..c5).
+// The vertex shader's constants are read from the device here, so the tracker need not be on.
+bool LampDrawPoints(IDirect3DDevice9* dev, const LampDraw& d, float* outXYZ, int maxPts, int* count)
+{
+    if (count)
+        *count = 0;
+    if (!dev || !d.nv || !outXYZ || maxPts <= 0)
+        return false;
+    EnsureFrame();
+    if (!g_haveVP)
+        return false;
+    const ShaderInfo* sh = d.vs ? &Analyse(d.vs) : nullptr;
+    if (sh && FAILED(dev->lpVtbl->GetVertexShaderConstantF(dev, 0, g_c, 256)))
+        return false;
+    const DeclInfo& decl = Decl(dev);
+    if (!decl.ok)
+        return false;
+    const UINT n = std::min<UINT>(d.nv, static_cast<UINT>(maxPts));
+
+    IDirect3DVertexBuffer9* vb = nullptr;
+    UINT stride = d.upStride;
+    const uint8_t* base = static_cast<const uint8_t*>(d.up);
+    void* locked = nullptr;
+    if (!base)
+    {
+        UINT off = 0;
+        if (FAILED(dev->lpVtbl->GetStreamSource(dev, 0, &vb, &off, &stride)) || !vb || stride < 12)
+        {
+            if (vb) vb->lpVtbl->Release(vb);
+            return false;
+        }
+        if (FAILED(vb->lpVtbl->Lock(vb, off + d.first * stride, n * stride, &locked, D3DLOCK_READONLY)) || !locked)
+        {
+            vb->lpVtbl->Release(vb);
+            return false;
+        }
+        base = static_cast<const uint8_t*>(locked);
+    }
+    else
+    {
+        base += d.first * stride;
+    }
+
+    int got = 0;
+    for (UINT i = 0; i < n; ++i)
+    {
+        const uint8_t* v = base + i * stride;
+        float p[4] = { 0, 0, 0, 1 };
+        memcpy(p, v + decl.posOff, 12);
+        float out[3];
+        if (!sh)
+        {
+            float w[4];
+            Mul4(p, *d.world, w);
+            out[0] = w[0]; out[1] = w[1]; out[2] = w[2];
+        }
+        else
+        {
+            float r0[3] = { p[0], p[1], p[2] };
+            if (sh->bones)
+            {
+                // One bone, the first the vertex names; the shader's weights are left out.
+                UINT reg = 31;
+                if (decl.bi && sh->biComp)
+                {
+                    const int comp = sh->biComp == 'x' ? 0 : sh->biComp == 'y' ? 1 : sh->biComp == 'z' ? 2 : 3;
+                    static const int colourByte[4] = { 2, 1, 0, 3 };
+                    const int byte = decl.biType == D3DDECLTYPE_D3DCOLOR ? colourByte[comp] : comp;
+                    reg = 31 + 3u * v[decl.biOff + byte];
+                    if (reg + 2 >= 256)
+                        reg = 31;
+                }
+                for (int j = 0; j < 3; ++j)
+                {
+                    const float* b = &g_c[(reg + j) * 4];
+                    r0[j] = b[0] * p[0] + b[1] * p[1] + b[2] * p[2] + b[3];
+                }
+            }
+            if (!ShaderToCamRel(r0, out))
+                continue;
+        }
+        if (!std::isfinite(out[0]) || !std::isfinite(out[1]) || !std::isfinite(out[2]))
+            continue;
+        outXYZ[got * 3 + 0] = out[0];
+        outXYZ[got * 3 + 1] = out[1];
+        outXYZ[got * 3 + 2] = out[2];
+        ++got;
+    }
+    if (locked)
+        vb->lpVtbl->Unlock(vb);
+    if (vb)
+        vb->lpVtbl->Release(vb);
+    if (count)
+        *count = got;
+    return got > 0;
+}
+
+// View space (x right, y up, z forward) -> camera-relative world. A point's view coordinates are
+// p_view = p_camRel * R (R the view rotation), so p_camRel = p_view * R^T: out[c] = sum_i p[i] * R[c][i].
+bool LampViewToCamRel(const float p[3], float out[3])
+{
+    EnsureFrame();
+    if (!g_haveVP)
+        return false;
+    for (int c = 0; c < 3; ++c)
+        out[c] = p[0] * g_view.m[c][0] + p[1] * g_view.m[c][1] + p[2] * g_view.m[c][2];
+    return std::isfinite(out[0]) && std::isfinite(out[1]) && std::isfinite(out[2]);
 }
 
 bool LampsWanted()

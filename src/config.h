@@ -111,6 +111,20 @@ struct SpellAboveSettings
     int  probe     = 0;
 };
 
+// 3D lights for spell effects (spelllight.cpp): Shadow Bolt's hand and bolt glow, Drain Life's beam glow,
+// drawn by lampglow.cpp's light pass. [spelllight] section.
+struct SpellLightSettings
+{
+    bool  enabled   = true;
+    float intensity = 100.0f;   // overall strength of every spell light, percent
+    float hand      = 100.0f;   // share of the hand (precast) lights, percent
+    float missile   = 100.0f;   // share of the flying missile lights, percent
+    float beam      = 100.0f;   // share of the beam lights, percent
+    float surface   = 70.0f;    // share of the spell light that falls on nearby surfaces, percent
+    float reach     = 100.0f;   // reach of the spell lights, percent
+    bool  log       = false;    // log every rule match (the first of each is always logged)
+};
+
 // Colour saturation by day and by night (grade.cpp, 2026-10-05). Between the two by [night] dusk, dawn and
 // fade. Percent: 100 is the game's own colour, 0 grey; with both at 100 the pass does not run.
 struct ColourSettings
@@ -227,6 +241,13 @@ struct VolumeSettings
     float strength     = 20.0f;     // the dial, 0..100
     float maxIntensity = 3.0f;      // gain at 100
     float density      = 0.012f;     // how much the air scatters, per yard (Light Density, in thousandths)
+    // v17 (2027-01-01): Tyndall effect (丁达尔效应), the Sky page slider comfyTyndall, 0..300 %: the sun's
+    // shafts in the air. Where the line of sight is broken by shade (a beam) the air's sun scattering is
+    // multiplied by 1 + tyndall / 100 x kTyndallBoost; where the whole line of sight is in sun (open air,
+    // no beam) it stays at 1, so open sunlit air is not washed out. Additive, so 0 = exactly the plain
+    // march (the v15 look) everywhere; 100 = the tuned forest beams (about 11x in the beams); 300 = three
+    // times that. Visible from any angle: the shafts are in the world (the shadow map), not a screen effect.
+    float tyndall      = 100.0f;
     float maxDistance  = 190.0f;     // yards along each line of sight (the shadow map's reach)
     int   steps        = 64;        // samples along each line of sight: more holds up over a long
                                     // maxDistance, where a thin canopy can fall between two samples.
@@ -758,6 +779,7 @@ struct Settings
     SunSettings  sun;
     NightSettings night;
     SpellAboveSettings spellabove;
+    SpellLightSettings spelllight;
     ColourSettings colour;
     LighthouseSettings lighthouse;
     GrassSettings grass;

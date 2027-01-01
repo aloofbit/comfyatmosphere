@@ -453,7 +453,9 @@ namespace
     // time after which to try again (do not remember a miss for good: that took the fireball out, v8.1).
     // rehashAt: when this object may be re-hashed again on a vertex-count mismatch (v15; 0 = at once).
     // checked: when the content was last hashed; an accepted entry is re-hashed after kTtlSec (v15).
-    struct TexCache { int idx; unsigned int w, h, fmt; double retryAt; double rehashAt; double checked; };
+    // hash: the top mip's FNV-1a 64 hash as last read (0 when the texture was never read: not DXT, a size no
+    // spell texture has, or a failed lock). SpellTexFingerprint returns it for textures outside the table too.
+    struct TexCache { int idx; unsigned int w, h, fmt; double retryAt; double rehashAt; double checked; unsigned long long hash; };
     std::unordered_map<unsigned long long, TexCache> g_cache;
 
     // v13: a texture's address is not its identity. The client unloads a spell's model when it is no longer
@@ -584,7 +586,7 @@ namespace
             // not a DXT texture, or a size and format no spell texture has: never a spell texture; remember it
             if (g_cache.size() > 8000)
                 g_cache.clear();
-            g_cache[key] = { -1, w, h, fmt, 0.0, 0.0, Now() };
+            g_cache[key] = { -1, w, h, fmt, 0.0, 0.0, Now(), 0ULL };
             return -1;
         }
         if (g_texFrameMs >= kLockBudgetMs)
@@ -603,14 +605,15 @@ namespace
             ++g_texFails;
             if (g_cache.size() > 8000)
                 g_cache.clear();
-            g_cache[key] = { -1, w, h, fmt, Now() + kFailRetrySec, 0.0, 0.0 };
+            g_cache[key] = { -1, w, h, fmt, Now() + kFailRetrySec, 0.0, 0.0, 0ULL };
             return -2;                                  // busy: try again shortly, never cache the miss for good
         }
         const unsigned rowBytes = (w / 4) * blocks;
         const unsigned rows = h / 4;
+        unsigned long long hv = 0;
         if (lr.Pitch >= static_cast<INT>(rowBytes))
         {
-            unsigned long long hv = 0xcbf29ce484222325ULL;
+            hv = 0xcbf29ce484222325ULL;
             for (unsigned y = 0; y < rows; ++y)
             {
                 const unsigned char* p = static_cast<const unsigned char*>(lr.pBits) + y * lr.Pitch;
@@ -629,7 +632,7 @@ namespace
         ++g_texLocks;
         if (g_cache.size() > 8000)
             g_cache.clear();
-        g_cache[key] = { idx, w, h, fmt, 0.0, Now() + kRecheckSec, Now() };
+        g_cache[key] = { idx, w, h, fmt, 0.0, Now() + kRecheckSec, Now(), hv };
         return idx;
     }
 }
@@ -686,6 +689,24 @@ int SpellTexIndex(IDirect3DBaseTexture9* tex)
         }
     }
     return HashTex(t, w, h, fmt, key);
+}
+
+// The texture's top-mip FNV-1a 64 hash, whether or not the table knows it (0 when it was never readable:/n// not DXT, a size no spell texture has, a failed lock, or the frame's lock budget was spent). The cache is
+// filled by SpellTexIndex first, so a texture a draw just used is already read.
+unsigned long long SpellTexFingerprint(IDirect3DBaseTexture9* tex)
+{
+    if (!tex || tex->lpVtbl->GetType(tex) != D3DRTYPE_TEXTURE)
+        return 0ULL;
+    auto* t = reinterpret_cast<IDirect3DTexture9*>(tex);
+    D3DSURFACE_DESC d = {};
+    if (FAILED(t->lpVtbl->GetLevelDesc(t, 0, &d)))
+        return 0ULL;
+    const unsigned w = d.Width, h = d.Height, fmt = static_cast<unsigned>(d.Format);
+    const unsigned long long key = TexObjectKey(tex);
+    auto it = g_cache.find(key);
+    if (it != g_cache.end() && it->second.w == w && it->second.h == h && it->second.fmt == fmt)
+        return it->second.hash;
+    return 0ULL;
 }
 
 // v15: a mesh draw whose vertex count does not match the spell texture the cache names may be a stale

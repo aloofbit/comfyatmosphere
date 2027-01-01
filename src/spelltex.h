@@ -21,3 +21,4 @@ void SpellTexColour(int index, float out[3]);         // light colour (hue of th
 const char* SpellTexName(int index);                  // short texture name in the table, for the log
 bool SpellTexSize(int index, unsigned short* w, unsigned short* h);
 unsigned long long SpellTexHash(int index);         // the texture's top-mip hash (0 if unknown)
+unsigned long long SpellTexFingerprint(IDirect3DBaseTexture9* tex);   // top-mip hash of any texture (0 if not read)
